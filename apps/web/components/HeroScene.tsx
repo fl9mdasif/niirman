@@ -7,7 +7,7 @@ export function HeroScene() {
       <div data-poster className="absolute inset-0 overflow-clip">
         {/* Upright phones only: a blurred copy fills the screen behind the picture. */}
         {/* eslint-disable-next-line @next/next/no-img-element -- decorative copy of the hero file */}
-        <img src="/hero-main-1400.jpg" alt="" className="hero-wash" />
+        <img src="/hero-main-1400.webp" alt="" className="hero-wash" />
         <div className="hero-picture">
           <HeroImage />
         </div>

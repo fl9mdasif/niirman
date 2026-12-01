@@ -92,9 +92,9 @@ export function shotBounds(frame: number): [number, number] {
   return [start ?? FIRST_FRAME, next ? next - 1 : LAST_FRAME];
 }
 
-/** Compressed from the 4K renders: `hd` for wide screens, `mobile` is a 9:16 crop for portrait phones. */
+/** Compressed from the source renders: `hd` for wide screens, `mobile` is a 9:16 crop for portrait phones. */
 export const FRAME_SIZE = { hd: [1920, 1080], mobile: [900, 1600] } as const;
 export type Variant = keyof typeof FRAME_SIZE;
 
 export const frameSrc = (variant: Variant, frame: number) =>
-  `/frames/${variant}/${String(frame).padStart(4, "0")}.jpg`;
+  `/frames/${variant}/${String(frame).padStart(4, "0")}.webp`;

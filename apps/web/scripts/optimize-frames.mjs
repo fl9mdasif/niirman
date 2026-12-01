@@ -1,4 +1,4 @@
-// Compresses the 4K renders in ../../assets/source into web-sized JPEGs in public/. Run: pnpm --filter web frames
+// Compresses the renders in ../../assets into web-sized WebPs in public/. Run: pnpm --filter web frames
 //
 // Resizing and encoding happen in an installed Chrome or Edge (headless): good resampling,
 // fast, and no native Node module. Set CHROME_PATH if neither is in its usual place.
@@ -11,18 +11,19 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const assets = path.resolve(root, "../../assets/source");
-const source = path.join(assets, "frames_30fps_4k_hd_complete");
+const assets = path.resolve(root, "../../assets");
+const source = path.join(assets, "frames_30fps_2k_jpg_q1");
 const timeline = JSON.parse(await readFile(path.join(root, "lib/timeline.json"), "utf8"));
 const publicDir = path.join(root, "public");
 
 // Keep the sizes in step with FRAME_SIZE in lib/chapters.ts.
-const HD = { width: 1920, height: 1080, quality: 0.86 };
-const MOBILE = { width: 900, height: 1600, quality: 0.84 };
+const HD = { width: 1920, height: 1080, quality: 0.82 };
+const MOBILE = { width: 900, height: 1600, quality: 0.8 };
 // Phones show the opening shot whole, as a wider (square) slice that holds the entire villa.
-const MOBILE_OPENING = { width: 1600, height: 1600, quality: 0.84 };
-const SOURCE_WIDTH = 3840;
-const SOURCE_HEIGHT = 2160;
+const MOBILE_OPENING = { width: 1600, height: 1600, quality: 0.8 };
+// The source renders are 2560x1440 (2K).
+const SOURCE_WIDTH = 2560;
+const SOURCE_HEIGHT = 1440;
 
 /** Same interpolation as focusAt() in lib/chapters.ts. */
 function focusAt(frame) {
@@ -40,14 +41,14 @@ function focusAt(frame) {
   return Math.min(1 - half, Math.max(half, x));
 }
 
-// Every output file, with where its pixels come from.
+// Every output file, with where its pixels come from. All output is WebP.
 const jobs = [
-  { out: "hero-main.jpg", from: "/hero", width: 2752, height: 1536, quality: 0.92 },
-  { out: "hero-main-1400.jpg", from: "/hero", width: 1400, height: 781, quality: 0.9 },
+  { out: "hero-main.webp", from: "/hero", width: 2752, height: 1536, quality: 0.86 },
+  { out: "hero-main-1400.webp", from: "/hero", width: 1400, height: 781, quality: 0.84 },
 ];
 for (let n = timeline.first; n <= timeline.last; n++) {
   const from = `/frame/${n}`;
-  const name = `${String(n).padStart(4, "0")}.jpg`;
+  const name = `${String(n).padStart(4, "0")}.webp`;
   const w = Math.round(SOURCE_WIDTH * timeline.mobileCropWidth);
   const x = Math.min(SOURCE_WIDTH - w, Math.max(0, Math.round(focusAt(n) * SOURCE_WIDTH - w / 2)));
   jobs.push({ out: `frames/hd/${name}`, from, ...HD });
@@ -85,7 +86,7 @@ async function work(jobs) {
       const canvas = new OffscreenCanvas(job.width, job.height);
       canvas.getContext("2d", { alpha: false }).drawImage(bitmap, 0, 0);
       bitmap.close();
-      const body = await canvas.convertToBlob({ type: "image/jpeg", quality: job.quality });
+      const body = await canvas.convertToBlob({ type: "image/webp", quality: job.quality });
       const saved = await fetch(`/save/${index}`, { method: "POST", body });
       if (!saved.ok) throw new Error(`Could not save ${job.out}`);
     }
@@ -93,9 +94,10 @@ async function work(jobs) {
   await Promise.all(Array.from({ length: 6 }, one));
 }
 
-// Always rebuild from scratch, so frames from an earlier render can never linger.
+// Always rebuild from scratch, so frames from an earlier render (JPEG or WebP) can never linger.
 for (const old of ["desktop", "uhd", "hd", "mobile"]) await rm(path.join(publicDir, "frames", old), { recursive: true, force: true });
 for (const dir of ["hd", "mobile"]) await mkdir(path.join(publicDir, "frames", dir), { recursive: true });
+for (const stale of ["hero-main.jpg", "hero-main-1400.jpg"]) await rm(path.join(publicDir, stale), { force: true });
 
 // A local-only server hands the browser its sources and receives the results.
 const server = createServer(async (request, response) => {

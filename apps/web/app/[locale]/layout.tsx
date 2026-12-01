@@ -49,9 +49,9 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: locale === "bn" ? "bn_BD" : "en_US",
       title,
       description,
-      images: [{ url: "/hero-main-1400.jpg", width: 1400, height: 781, alt: title }],
+      images: [{ url: "/hero-main-1400.webp", width: 1400, height: 781, alt: title }],
     },
-    twitter: { card: "summary_large_image", title, description, images: ["/hero-main-1400.jpg"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/hero-main-1400.webp"] },
   };
 }
 
