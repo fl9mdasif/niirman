@@ -3,7 +3,9 @@ import { Header } from "@/components/Header";
 import { ScrollHero } from "@/components/ScrollHero";
 import { FeaturedProjects } from "@/components/home/FeaturedProjects";
 import { MarketHighlight } from "@/components/home/MarketHighlight";
+import { Process } from "@/components/home/Process";
 import { ServicesGrid } from "@/components/home/ServicesGrid";
+import { Stats } from "@/components/home/Stats";
 import { TrustStrip } from "@/components/home/TrustStrip";
 import { getFeaturedProducts, getFeaturedProjects } from "@/lib/api";
 
@@ -19,6 +21,8 @@ export default async function Home() {
         {products.length > 0 && <MarketHighlight products={products} />}
         <ServicesGrid />
         {projects.length > 0 && <FeaturedProjects projects={projects} />}
+        <Process />
+        <Stats />
 
         <section id="book" className="mx-auto grid max-w-6xl scroll-mt-12 items-center gap-10 px-5 py-24 md:grid-cols-2 md:px-9">
           <div>
