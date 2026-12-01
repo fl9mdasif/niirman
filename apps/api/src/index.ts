@@ -1,4 +1,5 @@
 import express, { type ErrorRequestHandler } from "express";
+import { admin } from "./routes/admin";
 import { catalog } from "./routes/catalog";
 import { leads } from "./routes/leads";
 
@@ -27,6 +28,8 @@ app.get("/health", (_req, res) => {
 });
 app.use(catalog);
 app.use(leads);
+// /admin/* — called only by apps/web's own server (see admin-auth.ts), never the browser.
+app.use(admin);
 
 app.use((_req, res) => {
   res.status(404).json({ ok: false, error: "Not found" });
