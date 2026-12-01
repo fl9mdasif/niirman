@@ -1,6 +1,7 @@
 import { BookingCard } from "@/components/BookingCard";
 import { Header } from "@/components/Header";
 import { ScrollHero } from "@/components/ScrollHero";
+import { TrustStrip } from "@/components/home/TrustStrip";
 
 export default function Home() {
   return (
@@ -8,6 +9,7 @@ export default function Home() {
       <Header />
       <main id="top">
         <ScrollHero />
+        <TrustStrip />
 
         <section id="book" className="mx-auto grid max-w-6xl scroll-mt-12 items-center gap-10 px-5 py-24 md:grid-cols-2 md:px-9">
           <div>
