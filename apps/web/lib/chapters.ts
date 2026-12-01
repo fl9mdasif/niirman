@@ -30,13 +30,13 @@ export type Chapter = {
 };
 
 export const CHAPTERS: Chapter[] = [
-  { id: "arrival", label: "Arrival", from: 105, still: 145, title: "Arrive", accent: "at dusk.", body: "A lit stone walk leads from the water to the front door." },
-  { id: "entrance", label: "Entrance", from: 172, still: 195, title: "Step", accent: "inside.", body: "Tall glass doors open straight into the warmth of the house." },
-  { id: "spaces", label: "Living", from: 222, still: 255, title: "Living, open", accent: "to the lake.", body: "Floor-to-ceiling glass keeps the water and the hills in the room." },
-  { id: "dining", label: "Dining", from: 272, still: 330, title: "Gather", accent: "around.", body: "A long timber table beside the kitchen, with the terrace fire just outside." },
-  { id: "amenities", label: "Bath", from: 394, still: 475, title: "A quieter", accent: "hour.", body: "A freestanding tub set against the mist and the pines." },
-  { id: "bedroom", label: "Bedroom", from: 516, still: 575, title: "Wake to", accent: "the mist.", body: "The bedroom looks out over the lake from wall to wall." },
-  { id: "gallery", label: "Balcony", from: 594, still: 710, title: "Your evening,", accent: "framed.", body: "Step out above the fire pit and watch the lights come on across the water." },
+  { id: "arrival", label: "Site", from: 105, still: 145, title: "It starts", accent: "with the site.", body: "Levels, light and the approach are settled before a line is drawn." },
+  { id: "entrance", label: "Structure", from: 172, still: 195, title: "Held up by", accent: "the structure.", body: "Spans, columns and loads calculated for the openings you want." },
+  { id: "spaces", label: "Light", from: 222, still: 255, title: "Planned around", accent: "the light.", body: "Openings placed to keep rooms bright without letting the heat in." },
+  { id: "dining", label: "Layout", from: 272, still: 330, title: "Rooms that", accent: "work together.", body: "Kitchen, table and terrace arranged for the way a family moves." },
+  { id: "amenities", label: "Services", from: 394, still: 475, title: "The work you", accent: "never see.", body: "Plumbing and wiring routed with the drawings, not cut in afterwards." },
+  { id: "bedroom", label: "Finish", from: 516, still: 575, title: "Down to", accent: "the finish.", body: "Surfaces, fittings and joinery agreed with you before anything is ordered." },
+  { id: "gallery", label: "Handover", from: 594, still: 710, title: "Handed over,", accent: "complete.", body: "Every cement and roof casting supervised, right through to the keys." },
 ];
 
 /**

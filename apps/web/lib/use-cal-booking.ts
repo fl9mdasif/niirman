@@ -36,9 +36,10 @@ export function useCalBooking() {
     };
   }, []);
 
-  const openBooking = useCallback(() => {
+  /** `prefill` fills Cal's own form, so nothing the visitor already typed is lost. */
+  const openBooking = useCallback((prefill?: { name?: string; notes?: string }) => {
     if (!api.current) return false;
-    api.current("modal", { calLink });
+    api.current("modal", { calLink, config: prefill });
     return true;
   }, []);
 
