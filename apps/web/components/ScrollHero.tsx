@@ -17,6 +17,7 @@ import { ChapterOverlay } from "./ChapterOverlay";
 import { HeroScene } from "./HeroScene";
 import { HeroIntro } from "./HeroIntro";
 import { ProgressRail } from "./ProgressRail";
+import { ScrollHint } from "./ScrollHint";
 import { StaticTour } from "./StaticTour";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -217,15 +218,7 @@ function PinnedTour() {
         <HeroIntro />
         <ProgressRail active={active} />
 
-        <button type="button" data-hint onClick={() => scrollToTarget("arrival", CHAPTERS[0])}
-          className="absolute bottom-4 left-5 flex min-h-11 items-center gap-2.5 text-xs font-medium tracking-[0.2em] text-cream/85 uppercase md:left-9 lg:top-24 lg:right-9 lg:bottom-auto lg:left-auto">
-          {loaded < 100 ? `Loading tour ${loaded}%` : "Scroll to explore"}
-          {/* An outlined scroll-mouse: the dot drifts down inside the body, like a real scroll wheel. */}
-          <svg viewBox="0 0 16 26" className="h-[1.6rem] w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-            <rect x="1" y="1" width="14" height="24" rx="7" />
-            <circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none" className="motion-safe:animate-scroll-dot" />
-          </svg>
-        </button>
+        <ScrollHint label={loaded < 100 ? `Loading tour ${loaded}%` : "Scroll to explore"} onClick={() => scrollToTarget("arrival", CHAPTERS[0])} />
         <a href="#book" className="sr-only rounded-full bg-cream font-semibold text-ink focus:not-sr-only focus:absolute focus:top-24 focus:left-5 focus:px-5 focus:py-3">
           Skip tour
         </a>

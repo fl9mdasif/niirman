@@ -7,9 +7,10 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
-    // Default ignores of eslint-config-next:
+    // Default ignores of eslint-config-next, plus any isolated build dir
+    // (NEXT_DIST_DIR=.next-whatever, used for one-off verification builds).
     ".next/**",
-    ".next-prod/**",
+    ".next-*/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

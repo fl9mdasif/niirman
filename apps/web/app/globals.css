@@ -69,6 +69,37 @@ body {
 }
 
 /*
+ * Space under the hero text and card, leaving room for the scroll cue at the bottom centre.
+ * From 80rem wide the cue sits between them, so they can come down.
+ */
+:root {
+  --hero-pb: 6rem;
+}
+
+@media (height <= 700px) {
+  :root {
+    --hero-pb: 4.5rem;
+  }
+}
+
+@media (width >= 80rem) {
+  :root {
+    --hero-pb: clamp(2.5rem, 5vh, 4rem);
+  }
+}
+
+.hero-content {
+  padding-bottom: var(--hero-pb);
+}
+
+/* On phones the scroll cue is a single line: mouse and label. */
+@media (width < 48rem) {
+  .hero-cue-chevron {
+    display: none;
+  }
+}
+
+/*
  * First screen. --w / --h reproduce the box that `object-fit: cover` gives the hero image,
  * so the wordmark keeps the same place over the picture at every screen size.
  * --baseline is a fraction of the image height.
@@ -95,8 +126,7 @@ body {
 /* The tagline and subtitle only appear once there is room beside the villa (see below); on
    phones the mark stays just the name, exactly as before. */
 .hero-wordmark-tag,
-.hero-wordmark-sub,
-.hero-wordmark-icon {
+.hero-wordmark-sub {
   display: none;
 }
 
@@ -108,20 +138,6 @@ body {
     /* Raised from the plain name's offset: the tagline above now takes some of that space. */
     top: calc(var(--h) * var(--baseline) - 1.15em);
     font-size: min(13cqw, 24cqh, (100cqw - var(--left)) * 0.28);
-  }
-
-  .hero-wordmark-name {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.15em;
-  }
-
-  .hero-wordmark-icon {
-    display: block;
-    width: 0.5em;
-    height: 0.5em;
-    flex-shrink: 0;
   }
 
   .hero-wordmark-tag,
