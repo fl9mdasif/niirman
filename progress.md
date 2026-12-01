@@ -4,7 +4,7 @@ Tracks the homepage work against [agent.md](agent.md). Update this file when a s
 
 **Status key:** `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-01 (Phase 0 done)
 
 ---
 
@@ -16,13 +16,46 @@ Tracks the homepage work against [agent.md](agent.md). Update this file when a s
 | Hero visuals | Leave unchanged. Only the CTA connects to Cal.com. |
 | Hero villa text | Keep it for now. Changing it to Niirman content is a separate task later (Phase 3) and needs your approval first. |
 | Hero i18n | The hero stays English only. Only the new sections get `/en` and `/bn`. |
-| Design references | `asstes/design/hero2.jpg` is **ref-1 Solstice**. `asstes/design/hero1.jpg` is **ref-2 Luxe Haven**. Copy both to `docs/design/` with the names agent.md uses. |
+| Design references | Now in `docs/design/ref-1-solstice.jpg` (Solstice) and `docs/design/ref-2-luxe-haven.jpg` (Luxe Haven). They are JPGs, not the PNGs agent.md mentions. |
+| Large files | The 4K source renders (`assets/source/`, 295 MB) stay out of git; keep a backup elsewhere. The web frames (`apps/web/public/frames`, 170 MB) are in git. |
+| Git workflow | Remote is `github.com/fl9mdasif/niirman` on `main`. After each sub-phase: test, commit, push. After each phase: full test, update this file, then push. |
 
 ---
 
-## Current state (checked 2026-12-01)
+## File structure (after Phase 0)
 
-- One Next.js 16.4 app in `web/` with React 19.3, Tailwind 4 and GSAP. It uses **npm**, not pnpm, and has **no git repository**.
+```
+niirman/
+├── agent.md, progress.md
+├── package.json, pnpm-workspace.yaml, pnpm-lock.yaml
+├── .env.example                 ← web and api variables
+├── docs/design/                 ← reference images
+├── assets/source/               ← 4K renders (gitignored)
+├── apps/
+│   ├── web/                     ← Next.js 16 (hero lives in components/ and lib/)
+│   │   ├── components/home/     ← homepage sections (Phase 2)
+│   │   ├── components/ui/       ← ProductCard, ProjectCard, BuyNowModal, ...
+│   │   ├── content/  mocks/  messages/  i18n/   ← added in Phase 0–1
+│   │   └── app/[locale]/        ← /en and /bn (next-intl setup still to do)
+│   └── api/                     ← Express 5: /products, /projects, /leads, /health
+└── packages/shared/             ← Zod schemas and types (@niirman/shared)
+```
+
+**Commands** (run from the root):
+
+| Command | What it does |
+|---|---|
+| `pnpm install` | Install everything |
+| `pnpm dev` | Web on `localhost:3000` |
+| `pnpm dev:api` | API on `localhost:4000` |
+| `pnpm -w build` | Type-check shared and api, build web |
+| `pnpm -w test` | Run the shared schema tests |
+| `pnpm -w lint` | Lint |
+| `pnpm --filter web frames` | Rebuild the web frames from `assets/source` |
+
+## Starting state (checked 2026-12-01, before Phase 0)
+
+- One Next.js 16.4 app in `web/` with React 19.3, Tailwind 4 and GSAP. It used **npm**, not pnpm, and had **no git repository**.
 - The hero (`ScrollHero`, `HeroScene`, `HeroIntro`, `BookingCard`, `Header`, `ChapterOverlay`, `ProgressRail`, `StaticTour`) is a scroll-driven villa tour: 715 frames, 7 chapters.
 - The "Niirman" wordmark position was adjusted on 2026-11-29. It now sits right of the villa and lines up with the roof on large screens.
 - `web/app/page.tsx` only has placeholder sections ("Book a private viewing", Reviews, The Host) and a one-line footer.
@@ -45,21 +78,25 @@ Font: **Hanken Grotesk**, a sans-serif. agent.md wants a serif for headings, and
 
 ---
 
-## Phase 0: Setup
+## Phase 0: Repo setup ✅ (2026-12-01)
 
-- [ ] `git init`, add a root `.gitignore` and make the first commit of the current state
-- [ ] Move `web/` to `apps/web`, switch to pnpm and add `pnpm-workspace.yaml`
-- [ ] Create `packages/shared` (Zod schemas and types: `orderLeadSchema`, Product, Project)
-- [ ] Create the `apps/api` skeleton (Express + TypeScript): `/products`, `/projects`, `/leads`
-- [ ] Confirm `pnpm --filter web dev`, `pnpm -w build` and `pnpm -w test` all work
-- [ ] Copy the reference images to `docs/design/ref-1-solstice.png` and `docs/design/ref-2-luxe-haven.png`
-- [ ] Add `.env.example` with `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_CAL_LINK` and `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
-- [ ] Set up next-intl: `/en` and `/bn` routes, `messages/en.json` and `bn.json`, and the Hind Siliguri font
-- [ ] Install the libraries: Framer Motion, React Hook Form, Zod, lucide-react, `@calcom/embed-react`
-- [ ] Add colour tokens derived from the existing ones, if needed (for example a lighter surface panel)
+- [x] 0a. `git init`, root `.gitignore` and `.gitattributes`, first commit and push (`d8142e8`)
+- [x] 0b. `asstes/` → `assets/source/`, reference images → `docs/design/`, frame script path updated (`a08eee4`)
+- [x] 0c. `web/` → `apps/web`, pnpm workspace; hero checked in the browser (`382af2f`)
+- [x] 0d. `packages/shared` (Product, Project, `orderLeadSchema` + 13 tests), `apps/api` skeleton, `.env.example` (`c63be68`)
+- [x] 0e. Full check on a fresh clone from GitHub: install, test (13/13), build (shared, api, web) and lint all pass
+
+**Known gaps, by design for now:**
+- `POST /leads` only validates and logs. It does not check Turnstile or store the lead yet; the response says `stored: false`.
+- The API runs with `tsx` (there is no compiled `dist/` yet), and `build` only type-checks.
+- The API data is clearly marked placeholder: one product and one project.
+- pnpm skipped esbuild's install script (`pnpm approve-builds`). tsx and vitest work without it.
 
 ## Phase 1: Shared pieces
 
+- [ ] Set up next-intl: `/en` and `/bn` routes, `messages/en.json` and `bn.json`, and the Hind Siliguri font (read the Next 16 docs first: is `middleware` now `proxy`?)
+- [ ] Install the libraries: Framer Motion, React Hook Form, lucide-react, `@calcom/embed-react`; use `@niirman/shared` in web
+- [ ] Add colour tokens derived from the existing ones, if needed (for example a lighter surface panel)
 - [ ] `lib/api.ts`: `getFeaturedProducts()` and `getFeaturedProjects()`, returning mock data from `mocks/*.ts`
 - [ ] `SectionHeading`: centred title with thin accent lines and a dot on each side
 - [ ] `useCalBooking()` hook and the Cal.com popup themed with `amber`
@@ -115,3 +152,4 @@ For each section: build it, check desktop and mobile, check `/bn`, then commit.
 |---|---|
 | 2026-11-29 | Moved the hero wordmark "Niirman" right of the villa and lowered it on large screens so it lines up with the roof. |
 | 2026-12-01 | Read agent.md, recorded the current state and created this file. |
+| 2026-12-01 | Phase 0 done: git and GitHub, pnpm monorepo (`apps/web`, `apps/api`, `packages/shared`), shared schemas with tests, API skeleton. |
