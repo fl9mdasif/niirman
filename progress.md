@@ -4,7 +4,7 @@ Tracks the homepage work against [agent.md](agent.md). Update this file when a s
 
 **Status key:** `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
-**Last updated:** 2026-12-02 (admin dashboard: login + Products CRUD live)
+**Last updated:** 2026-12-02 (admin dashboard: Products, Projects, Leads all done)
 
 ---
 
@@ -194,9 +194,9 @@ The browser tooling was withdrawn during Phase 2, so none of the following has b
 - **This is where real data goes in.** Nobody should hand-edit `mocks/` or `data/placeholders.ts` for real content any more — the admin dashboard (next section) is being built so the client can add real products, projects and see leads themselves.
 - Known rough edge: `neon env pull`/`deploy` write to `.env.local`, but Prisma CLI only reads `.env` — the two must be kept in sync by hand if the connection string ever rotates.
 
-## Admin dashboard (2026-12-02, started)
+## Admin dashboard (2026-12-02, Products/Projects/Leads done)
 
-`/admin` — login, Overview, full Products CRUD. Projects and Leads are read-only lists for now.
+`/admin` — login, Overview, full CRUD for Products and Projects, delete for Leads (never create/edit — leads only ever come from the public Buy-Now form).
 
 **Architecture:** apps/web owns the visitor-facing login and the JWT cookie (`lib/admin-auth.ts`, httpOnly, 7 days). Its own server then calls apps/api's protected `/admin/*` routes with a shared secret header (`ADMIN_API_SECRET`, in both apps' env files, never sent to the browser) — apps/web and apps/api are different origins, so a cookie set by one is invisible to the other; this is why the split exists, not a style choice.
 
@@ -204,7 +204,9 @@ The browser tooling was withdrawn during Phase 2, so none of the following has b
 
 **A real bug found and fixed before anything shipped (`919d86f`):** the first version checked the session only inside the dashboard's own layout (`redirect()` after reading `cookies()`). Cache Components prerendered a static shell around that check, and a request with no cookie at all got served the real Overview page — live product/project counts, no redirect, confirmed with curl. The fix moves the check into `proxy.ts` (Next 16 middleware, Node.js runtime by default), which runs before any rendering or caching, so it can't be bypassed that way. Re-verified after the fix: every `/admin/*` request without a valid cookie now gets a 307 to `/admin/login`, with or without Cache Components in the picture. **The lesson: a Server Component's own `redirect()`/`cookies()` check is not a reliable gate under Cache Components — proxy/middleware is.**
 
-**Still to do:** Projects CRUD (same pattern as Products), Leads page delete button, pulling real Cal.com bookings once `CAL_API_KEY` exists, and a password change away from the `123456` placeholder before anything goes live.
+**A second real bug found while testing this round (`9821ce0`):** the public "Buy Now" form's `POST /leads` has returned 500 ever since the database went live (`823ac1b`) — the insert passed Zod's `type` and honeypot `website` fields straight through, which Prisma rejects since the table has no such columns. Nobody had re-tested `/leads` itself after that commit; only `/products` and `/projects` were. Fixed by picking exactly the table's columns before the insert.
+
+**Still to do:** pulling real Cal.com bookings once `CAL_API_KEY` exists, and a password change away from the `123456` placeholder before anything goes live.
 
 ## Open questions / blockers
 
@@ -227,7 +229,7 @@ The browser tooling was withdrawn during Phase 2, so none of the following has b
 | 2026-12-01 | Phase 4: contrast, tap targets, markup accessibility, SEO files and two responsive fixes. Browser checks still outstanding. |
 | 2026-12-01 | Hero wordmark becomes a brand lockup (tagline, house mark, subtitle), a headline rule and a mouse scroll hint. All tour frames and the hero move to WebP. |
 | 2026-12-02 | Neon Postgres connected; `apps/api` reads/writes real data, with the in-code mocks as a fallback only. |
-| 2026-12-02 | Admin dashboard started: login, Overview, full Products CRUD. Found and fixed a real auth-bypass bug (Cache Components prerendered around the layout's own redirect check) by moving the gate into proxy.ts. |
+| 2026-12-02 | Admin dashboard: login, Overview, full CRUD for Products and Projects, delete for Leads. Found and fixed two real bugs: an auth-bypass (Cache Components prerendered around the dashboard layout's own redirect check -> moved the gate into proxy.ts) and a crash in the public Buy-Now form (POST /leads 500 since the database went live, an unfiltered field Prisma rejected). |
 
 
 ### Isolated production browser check (2026-12-01)
