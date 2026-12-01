@@ -8,8 +8,8 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 
-# 4K source renders (backed up outside git)
-/assets/source/
+# Source renders (backed up outside git; apps/web/public/frames holds the web-sized output)
+/assets/
 
 # Env files: only .env.example is committed
 .env*

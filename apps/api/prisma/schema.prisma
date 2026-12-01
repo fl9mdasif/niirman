@@ -1,0 +1,106 @@
+// Database for Niirman's products, projects and order leads.
+// Bilingual fields are stored as two plain columns (…En / …Bn) so they are easy to
+// fill in from Prisma Studio; the API joins them back into { en, bn } for the website.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProductCategory {
+  cement
+  rod
+  bricks
+  tiles
+  sand_aggregate @map("sand-aggregate")
+  others
+}
+
+enum ProductBadge {
+  featured
+  in_stock @map("in-stock")
+  limited
+}
+
+enum ProjectStatus {
+  completed
+  ongoing
+  upcoming
+}
+
+enum ProjectType {
+  residential
+  commercial
+  religious
+  interior
+}
+
+model Product {
+  id            String          @id @default(cuid())
+  slug          String          @unique
+  category      ProductCategory
+  nameEn        String
+  nameBn        String
+  brand         String
+  specEn        String
+  specBn        String
+  /// Price in taka per unit. Leave empty to show "Price on request".
+  price         Int?
+  unitEn        String
+  unitBn        String
+  minOrder      Float           @default(1)
+  deliveryAreaEn String
+  deliveryAreaBn String
+  badge         ProductBadge?
+  imageSrc      String          @default("/placeholder.svg")
+  imageAltEn    String
+  imageAltBn    String
+  featured      Boolean         @default(false)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([category])
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  nameEn      String
+  nameBn      String
+  locationEn  String
+  locationBn  String
+  status      ProjectStatus
+  type        ProjectType
+  /// Land size in katha. Optional.
+  landKatha   Float?
+  floors      Int?
+  imageSrc    String        @default("/placeholder.svg")
+  imageAltEn  String
+  imageAltBn  String
+  featured    Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+/// A "Buy Now" order request. Sales are offline, so this only records who to call back.
+model OrderLead {
+  id            String   @id @default(cuid())
+  productId     String
+  productName   String
+  fullName      String
+  phone         String
+  whatsapp      String?
+  district      String
+  address       String
+  quantity      Float
+  unit          String
+  preferredDate String?
+  note          String?
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt])
+}
