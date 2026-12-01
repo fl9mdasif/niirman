@@ -15,7 +15,7 @@ export function ProductCard({ product, onBuy }: { product: Product; onBuy: (prod
   const unit = pick(product.unit, locale);
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-3xl border border-cream/10 bg-glass transition duration-200 ease-out hover:border-amber/50 hover:shadow-[0_12px_32px_-12px_rgba(232,163,61,0.35)] motion-safe:hover:-translate-y-1">
+    <article className="group relative flex w-full flex-col overflow-hidden rounded-3xl border border-cream/10 bg-glass transition duration-200 ease-out hover:border-amber/50 hover:shadow-[0_12px_32px_-12px_rgba(232,163,61,0.35)] motion-safe:hover:-translate-y-1">
       <div className="relative aspect-4/3 overflow-hidden bg-shade">
         <Image
           src={product.image.src}

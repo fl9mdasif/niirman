@@ -31,7 +31,8 @@ export function Reveal({ children, mode = "item", as, className, ...rest }: Prop
       const targets = mode === "stagger" ? Array.from(el.children) : el;
       if (mode === "stagger" && targets instanceof Array && targets.length === 0) return;
 
-      gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+      const media = gsap.matchMedia();
+      media.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from(targets, {
           opacity: 0,
           y: 24,
@@ -41,6 +42,8 @@ export function Reveal({ children, mode = "item", as, className, ...rest }: Prop
           scrollTrigger: { trigger: el, start: "top 85%", once: true },
         });
       });
+      // Also tears down the ScrollTrigger the media query created.
+      return () => media.revert();
     },
     { scope: root },
   );

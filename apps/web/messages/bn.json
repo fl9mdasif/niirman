@@ -111,7 +111,9 @@
   "Testimonials": {
     "title": "গ্রাহকেরা যা বলেন",
     "subtitle": "আসল মতামত না পাওয়া পর্যন্ত এগুলো নমুনা",
-    "rating": "৫-এ {count}"
+    "rating": "৫-এ {count}",
+    "pause": "থামান",
+    "play": "চালান"
   },
   "FinalCta": {
     "title": "আপনার কাজ শুরু করুন",

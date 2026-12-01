@@ -62,9 +62,7 @@ export function MarketHighlight({ products }: { products: Product[] }) {
           <Reveal mode="stagger" as="ul" className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
             {shown.map((product) => (
               <li key={product.id} className="flex">
-                <div className="flex w-full">
-                  <ProductCard product={product} onBuy={setOrdering} />
-                </div>
+                <ProductCard product={product} onBuy={setOrdering} />
               </li>
             ))}
           </Reveal>

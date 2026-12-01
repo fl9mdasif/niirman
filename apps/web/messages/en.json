@@ -111,7 +111,9 @@
   "Testimonials": {
     "title": "What Clients Say",
     "subtitle": "Placeholder quotes until the client supplies real ones",
-    "rating": "{count} out of 5"
+    "rating": "{count} out of 5",
+    "pause": "Pause",
+    "play": "Play"
   },
   "FinalCta": {
     "title": "Start Your Project",
