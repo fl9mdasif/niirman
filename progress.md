@@ -4,7 +4,7 @@ Tracks the homepage work against [agent.md](agent.md). Update this file when a s
 
 **Status key:** `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
-**Last updated:** 2026-12-01 (Phase 1 done)
+**Last updated:** 2026-12-01 (Phase 2 done)
 
 ---
 
@@ -114,24 +114,37 @@ Font: **Hanken Grotesk**, a sans-serif. agent.md wants a serif for headings, and
 - [ ] Connect the hero CTA to Cal.com, the only change allowed in the hero
 - [ ] Skeleton cards, plus hiding a section when its list is empty or the request fails
 
-## Phase 2: Homepage sections
+## Phase 2: Homepage sections ✅ (2026-12-01)
 
-| # | Section | Component | Status | Notes |
+| # | Section | Component | Status | Commit |
 |---|---|---|---|---|
-| 0 | Hero | `Hero` (`ScrollHero`) | [x] | Done. Only the CTA connection is left (Phase 1). |
-| 1 | Trust strip | `TrustStrip` | [ ] | 5 items, glass panel, dividers |
-| 2 | Materials Market | `MarketHighlight` + `ProductCard` | [ ] | **Highest priority after the hero.** Category chips filter the cards. |
-| 2a | Buy Now modal | `BuyNowModal` | [ ] | Zod validation, Turnstile, honeypot field, 4 states, focus trap |
-| 3 | Our Services | `ServicesGrid` | [ ] | 6 cards, `content/services.ts` |
-| 4 | Featured Projects | `FeaturedProjects` + `ProjectCard` | [ ] | Carousel when there are more than 3 |
-| 5 | Our Process | `Process` | [ ] | Design → Plan → Build → Supervise |
-| 6 | Stats | `Stats` | [ ] | Count-up, Bangla digits on `/bn` |
-| 7 | Book a Consultation | `ConsultationBand` | [ ] | Expert card and a Cal.com button |
-| 8 | Testimonials | `Testimonials` | [ ] | 3 cards, `content/testimonials.ts` |
-| 9 | Final CTA | `FinalCta` | [ ] | "Start Your Project" and a call button |
-| 10 | Footer | `Footer` | [ ] | Chuadanga address, language switcher |
+| 0 | Hero | `ScrollHero` | [x] | untouched; the CTA opens the Cal popup |
+| 1 | Trust strip | `TrustStrip` | [x] | `837f998` |
+| 2 | Materials Market | `MarketHighlight` + `ProductCard` | [x] | `c3d57d6` |
+| 2a | Buy Now modal | `BuyNowModal` | [x] | `c3d57d6` |
+| 3 | Our Services | `ServicesGrid` | [x] | `509d900` |
+| 4 | Featured Projects | `FeaturedProjects` + `ProjectCard` | [x] | `509d900` |
+| 5 | Our Process | `Process` | [x] | `46522db` |
+| 6 | Stats | `Stats` | [x] | `46522db` |
+| 7 | Book a Consultation | `ConsultationBand` | [x] | `079f39b` |
+| 8 | Testimonials | `Testimonials` | [x] | `079f39b` |
+| 9 | Final CTA | `FinalCta` | [x] | `079f39b` |
+| 10 | Footer | `Footer` | [x] | `079f39b` |
+| — | Header nav | `Header` | [x] | `0878676`: the villa links pointed at sections that no longer exist |
+| — | Contrast and tap targets | — | [x] | `fc1a892` |
 
-For each section: build it, check desktop and mobile, check `/bn`, then commit.
+**How the sections are built**
+- `Reveal` wraps each section: a GSAP fade-up of 24px over 500 ms, with an 80 ms stagger for lists. It does nothing when `prefers-reduced-motion` is set.
+- Cards lift 4px with an amber glow on hover, and their images scale 1.05, both `motion-safe` only.
+- Lists with four or more items scroll sideways with snapping on phones instead of using a carousel library.
+- `content/*.ts` holds the data (services, process, stats, testimonials, company); `messages/*.json` holds every UI string.
+- Icons come from `lucide-react`; forms use `react-hook-form` with the shared Zod schema.
+
+**Known gaps, by design for now:**
+- Every product, project, figure, quote and contact detail is a placeholder, marked as such in `content/` and `mocks/`.
+- "View details", "Explore the Market" and "View all projects" link back to the same section, because the market, service and project pages do not exist yet.
+- The Buy Now modal needs `NEXT_PUBLIC_API_URL`; the API validates and logs the lead but does not store it.
+- React Compiler reports one warning: it skips memoising `BuyNowModal` because react-hook-form returns functions. Behaviour is unaffected.
 
 ## Phase 3: Hero content (after your approval)
 
@@ -140,12 +153,12 @@ For each section: build it, check desktop and mobile, check `/bn`, then commit.
 
 ## Phase 4: Quality checks (agent.md §8–10)
 
-- [ ] Breakpoints 360, 390, 768, 1024, 1280 and 1440
-- [ ] Contrast of at least 4.5:1, a visible focus ring, keyboard access, `alt` text on images
+- [ ] Breakpoints 360, 390, 768, 1024, 1280 and 1440 — **not yet checked in a browser.** The browser tools were removed part-way through Phase 2, so the later sections were verified by build and HTML only
+- [x] Contrast of at least 4.5:1 (checked by calculation; the faintest text is now 5.44:1), focus ring from `:focus-visible`, 44px tap targets, `alt` text from the data
 - [ ] `/bn`: no text overflow, the Bangla font loads, Bangla digits show
 - [ ] Lighthouse mobile: Performance 85+, Accessibility 95+, SEO 95+
-- [ ] `pnpm -w build` passes, with no TypeScript errors and no console errors
-- [ ] Desktop and mobile screenshots for EN and BN
+- [x] `pnpm -w build` and `pnpm -w test` (20 tests) pass from a fresh clone, with no TypeScript errors
+- [ ] Desktop and mobile screenshots for EN and BN — blocked with no browser tool
 
 ---
 
@@ -165,3 +178,4 @@ For each section: build it, check desktop and mobile, check `/bn`, then commit.
 | 2026-12-01 | Read agent.md, recorded the current state and created this file. |
 | 2026-12-01 | Phase 0 done: git and GitHub, pnpm monorepo (`apps/web`, `apps/api`, `packages/shared`), shared schemas with tests, API skeleton. |
 | 2026-12-01 | Phase 1 done: both languages on one URL with a header switch, fonts, data layer, SectionHeading and skeletons, Cal.com hook. |
+| 2026-12-01 | Phase 2 done: every homepage section from agent.md §5, in both languages. |
