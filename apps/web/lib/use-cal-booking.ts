@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { getCalApi } from "@calcom/embed-react";
+// Type only: the embed itself is fetched at runtime, below, and never enters the first load.
+import type { getCalApi } from "@calcom/embed-react";
 
 const NAMESPACE = "niirman";
 /** Empty until the client supplies their Cal.com link, so the button says so instead of failing. */
@@ -19,18 +20,22 @@ export function useCalBooking() {
   useEffect(() => {
     if (!isBookingConnected) return;
     let cancelled = false;
-    getCalApi({ namespace: NAMESPACE }).then((cal) => {
-      if (cancelled) return;
-      api.current = cal;
-      cal("ui", {
-        theme: "dark",
-        hideEventTypeDetails: false,
-        cssVarsPerTheme: {
-          light: { "cal-brand": "#e8a33d" },
-          dark: { "cal-brand": "#e8a33d" },
-        },
+    // Fetched only when a booking link is configured, so the embed never ships to visitors
+    // who have nothing to book.
+    import("@calcom/embed-react")
+      .then(({ getCalApi }) => getCalApi({ namespace: NAMESPACE }))
+      .then((cal) => {
+        if (cancelled) return;
+        api.current = cal;
+        cal("ui", {
+          theme: "dark",
+          hideEventTypeDetails: false,
+          cssVarsPerTheme: {
+            light: { "cal-brand": "#e8a33d" },
+            dark: { "cal-brand": "#e8a33d" },
+          },
+        });
       });
-    });
     return () => {
       cancelled = true;
     };

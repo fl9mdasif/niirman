@@ -3,6 +3,7 @@ import { Hanken_Grotesk, Hind_Siliguri, Playfair_Display } from "next/font/googl
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import { siteUrl } from "@/lib/site";
 import "../globals.css";
 
 const hanken = Hanken_Grotesk({
@@ -31,7 +32,27 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
-  return { title: t("title"), description: t("description") };
+  const locale = await getLocale();
+  const title = t("title");
+  const description = t("description");
+
+  return {
+    metadataBase: siteUrl,
+    title,
+    description,
+    // Every language shares one address, so there is a single canonical URL.
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      url: "/",
+      siteName: "Niirman",
+      locale: locale === "bn" ? "bn_BD" : "en_US",
+      title,
+      description,
+      images: [{ url: "/hero-main-1400.jpg", width: 1400, height: 781, alt: title }],
+    },
+    twitter: { card: "summary_large_image", title, description, images: ["/hero-main-1400.jpg"] },
+  };
 }
 
 export const viewport: Viewport = { themeColor: "#0f1c1f" };

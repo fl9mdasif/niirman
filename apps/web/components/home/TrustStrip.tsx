@@ -19,10 +19,15 @@ export function TrustStrip() {
       <Reveal
         mode="stagger"
         as="ul"
-        className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-cream/10 bg-cream/10 sm:grid-cols-3 lg:grid-cols-5"
+        // Flex rather than a grid: with five items a grid leaves an empty, lighter cell in the
+        // last row at some widths, while flex lets that row's items grow to fill it.
+        className="flex flex-wrap gap-px overflow-hidden rounded-3xl border border-cream/10 bg-cream/10"
       >
         {items.map(({ key, Icon }) => (
-          <li key={key} className="flex flex-col items-center gap-2.5 bg-ink px-4 py-6 text-center last:odd:col-span-2 sm:last:odd:col-span-1">
+          <li
+            key={key}
+            className="flex min-w-[calc(50%-1px)] flex-1 flex-col items-center gap-2.5 bg-ink px-4 py-6 text-center sm:min-w-[calc(33.333%-1px)] lg:min-w-0"
+          >
             <Icon aria-hidden="true" className="size-6 text-amber" strokeWidth={1.5} />
             <p className="font-body text-sm font-medium text-cream sm:text-base">{t(key)}</p>
           </li>
