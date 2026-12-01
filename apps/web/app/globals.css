@@ -42,6 +42,23 @@ body {
   outline-offset: 3px;
 }
 
+/* The scroll-wheel dot inside the "Scroll to explore" mouse icon. motion-safe only applies this. */
+@utility animate-scroll-dot {
+  animation: scroll-dot 1.6s ease-in-out infinite;
+}
+
+@keyframes scroll-dot {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
 /* Keeps the nav and the bottom text readable over bright parts of the footage. */
 .scrim {
   --shade: var(--color-shade);
@@ -75,12 +92,64 @@ body {
   text-shadow: 0 0.02em 0.25em color-mix(in srgb, var(--color-shade) 55%, transparent);
 }
 
+/* The tagline and subtitle only appear once there is room beside the villa (see below); on
+   phones the mark stays just the name, exactly as before. */
+.hero-wordmark-tag,
+.hero-wordmark-sub,
+.hero-wordmark-icon {
+  display: none;
+}
+
 @media (width >= 48rem) {
   .hero-wordmark {
     /* The villa ends 48% of the way across the picture; the name centres in what is left. */
     --left: calc((100cqw - var(--w)) / 2 + var(--w) * 0.49);
     left: var(--left);
+    /* Raised from the plain name's offset: the tagline above now takes some of that space. */
+    top: calc(var(--h) * var(--baseline) - 1.15em);
     font-size: min(13cqw, 24cqh, (100cqw - var(--left)) * 0.28);
+  }
+
+  .hero-wordmark-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15em;
+  }
+
+  .hero-wordmark-icon {
+    display: block;
+    width: 0.5em;
+    height: 0.5em;
+    flex-shrink: 0;
+  }
+
+  .hero-wordmark-tag,
+  .hero-wordmark-sub {
+    font-size: 0.1em;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+  }
+
+  .hero-wordmark-tag {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    margin-bottom: 0.4em;
+  }
+
+  .hero-wordmark-tag span {
+    display: block;
+    width: 2em;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.5;
+  }
+
+  .hero-wordmark-sub {
+    display: block;
+    margin-top: 0.3em;
   }
 }
 
@@ -94,7 +163,7 @@ body {
 /* Short screens: the booking card reaches higher, so the name tucks in above it. */
 @media (width >= 48rem) and (30rem <= height < 40rem) {
   .hero-wordmark {
-    top: calc(11.5rem - 0.85em);
+    top: calc(11.5rem - 1.15em);
     font-size: 4.5rem;
   }
 }
