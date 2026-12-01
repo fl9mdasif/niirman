@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0f1c1f;
+  --color-cream: #f2ede3;
+  --color-amber: #e8a33d;
+  --color-glass: rgb(20 34 38 / 0.78);
+  --color-cream-bright: #fffdf8;
+  --color-grade: #1d5a66;
+  --color-shade: #0a1417;
+}
+
+@theme inline {
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-cream);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 3px;
+}
+
+/* Keeps the nav and the bottom text readable over bright parts of the footage. */
+.scrim {
+  --shade: var(--color-shade);
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--shade) 70%, transparent), transparent 22%),
+    linear-gradient(to top, color-mix(in srgb, var(--shade) 85%, transparent), color-mix(in srgb, var(--shade) 40%, transparent) 28%, transparent 55%),
+    linear-gradient(to right, color-mix(in srgb, var(--shade) 35%, transparent), transparent 50%);
+}
+
+/*
+ * First screen. --w / --h reproduce the box that `object-fit: cover` gives the hero image,
+ * so the wordmark keeps the same place over the picture at every screen size.
+ * --baseline is a fraction of the image height.
+ */
+.hero-scene {
+  container-type: size;
+}
+
+.hero-scene > * {
+  --ratio: calc(1536 / 2752);
+  --focus: 0.5;
+  --baseline: 0.38;
+  --w: max(100cqw, calc(100cqh / var(--ratio)));
+  --h: calc(var(--w) * var(--ratio));
+}
+
+/* Large and see-through over the lake valley, to the right of the villa. */
+.hero-wordmark {
+  top: calc(var(--h) * var(--baseline) - 0.85em);
+  font-size: min(16.5cqw, 28cqh);
+  text-shadow: 0 0.02em 0.25em color-mix(in srgb, var(--color-shade) 55%, transparent);
+}
+
+@media (width >= 48rem) {
+  .hero-wordmark {
+    /* The villa ends 48% of the way across the picture; the name centres in what is left. */
+    --left: calc((100cqw - var(--w)) / 2 + var(--w) * 0.49);
+    left: var(--left);
+    font-size: min(13cqw, 24cqh, (100cqw - var(--left)) * 0.28);
+  }
+}
+
+/* Large screens: lower, so the top of the letters lines up with the roof. */
+@media (width >= 64rem) {
+  .hero-scene > * {
+    --baseline: 0.43;
+  }
+}
+
+/* Short screens: the booking card reaches higher, so the name tucks in above it. */
+@media (width >= 48rem) and (30rem <= height < 40rem) {
+  .hero-wordmark {
+    top: calc(11.5rem - 0.85em);
+    font-size: 4.5rem;
+  }
+}
+
+.hero-wash {
+  display: none;
+}
+
+.hero-picture {
+  position: absolute;
+  inset: 0;
+}
+
+@media (width < 48rem) {
+  .hero-scene > * {
+    --focus: 0.28;
+    --baseline: 0.3;
+  }
+
+  .hero-wordmark {
+    font-size: min(24cqw, 14cqh);
+  }
+}
+
+/* Upright phones show the whole villa as a band. Keep the numbers in step with lib/portrait-hero.ts. */
+@media (width < 48rem) and (orientation: portrait) {
+  .hero-scene > * {
+    --top: 14cqh;
+    --ph: min(62cqh, 134cqw);
+    --pw: calc(var(--ph) / var(--ratio));
+  }
+
+  .hero-wash {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 28% 0;
+    filter: blur(28px);
+    scale: 1.15;
+  }
+
+  .hero-scene .hero-picture {
+    inset: auto;
+    top: var(--top);
+    left: calc(50cqw - 0.28 * var(--pw));
+    width: var(--pw);
+    height: var(--ph);
+    mask-image: linear-gradient(to bottom, transparent, black 14%, black 80%, transparent);
+  }
+
+  .hero-wordmark {
+    top: calc(var(--top) + var(--ph) * 0.22 - 0.85em);
+  }
+}
+
+@media (width < 48rem) and (orientation: portrait) and (height <= 700px) {
+  .hero-scene > * {
+    --top: 12cqh;
+  }
+}
