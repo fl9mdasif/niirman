@@ -7,8 +7,11 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  // Neon's pooled connection (via PgBouncer) for normal queries.
+  url       = env("DATABASE_URL")
+  // Neon's direct connection, for commands that need a session (db push, migrate).
+  directUrl = env("DIRECT_URL")
 }
 
 enum ProductCategory {
