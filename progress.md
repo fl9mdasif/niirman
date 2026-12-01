@@ -4,7 +4,7 @@ Tracks the homepage work against [agent.md](agent.md). Update this file when a s
 
 **Status key:** `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
-**Last updated:** 2026-12-01 (Phase 4 partly done)
+**Last updated:** 2026-12-02 (Neon connected, admin dashboard starting)
 
 ---
 
@@ -184,15 +184,22 @@ The browser tooling was withdrawn during Phase 2, so none of the following has b
 - [ ] That the quotes really do drift right to left, and hold still on hover, on focus and from the pause button.
 
 ### Worth doing, not done
-- **The hero stills are JPEG.** `hero-main.jpg` is 614 KB and is the largest-contentful paint on desktop; on phones the 1400px version is 211 KB. AVIF or WebP would roughly halve both. It was left alone because the hero is protected and the 715 tour frames would have to be re-encoded with it.
+- ~~The hero stills are JPEG~~ — done (`df9de88`): hero and all 611 tour frames are now WebP, ~170 MB → ~70 MB.
 - **Heading order.** Seven chapter `h2`s sit before the hero `h1` in the HTML. In practice only one heading is visible at a time, and hidden ones are kept out of the accessibility tree, so this is probably not a real fault — but Lighthouse should confirm it, since fixing it would mean reordering elements inside the hero.
+
+## Database: connected (2026-12-02)
+
+- Neon Postgres is live (`823ac1b`): `apps/api` has a real `DATABASE_URL`/`DIRECT_URL` (gitignored, in `apps/api/.env`), tables pushed, one placeholder product and project seeded.
+- `GET /products` and `/projects` now read from the database (falls back to the in-code mocks only when `DATABASE_URL` is unset, e.g. a fresh clone with no database set up yet).
+- **This is where real data goes in.** Nobody should hand-edit `mocks/` or `data/placeholders.ts` for real content any more — the admin dashboard (next section) is being built so the client can add real products, projects and see leads themselves.
+- Known rough edge: `neon env pull`/`deploy` write to `.env.local`, but Prisma CLI only reads `.env` — the two must be kept in sync by hand if the connection string ever rotates.
 
 ## Open questions / blockers
 
 1. ~~Heading font~~ — settled: Playfair Display.
 2. **Business facts (placeholders until you supply them):** product prices and brands, project list and photos, stats numbers, testimonials, the expert's name, photo and phone, the address and email, and social links.
-3. **Cal.com:** the real `CAL_LINK`, and the Turnstile site key.
-4. **API:** when will the real API be ready? Until then the site uses mock data.
+3. **Cal.com:** the real `CAL_LINK`, and the Turnstile site key. Also needed for the Leads dashboard page to pull real bookings: a Cal.com API key (`CAL_API_KEY`). Without it that section just says it isn't connected.
+4. ~~API~~ — done: `apps/api` is live with a real Postgres database (see above).
 5. **Script tagline:** should FinalCta use a script font? It needs client approval; otherwise it uses italic serif.
 
 ## Log
@@ -206,6 +213,8 @@ The browser tooling was withdrawn during Phase 2, so none of the following has b
 | 2026-12-01 | Phase 2 done: every homepage section from agent.md §5, in both languages. |
 | 2026-12-01 | Phase 3 done: hero copy is Niirman’s own, the pictures are named as a visualization, and the card books a consultation. |
 | 2026-12-01 | Phase 4: contrast, tap targets, markup accessibility, SEO files and two responsive fixes. Browser checks still outstanding. |
+| 2026-12-01 | Hero wordmark becomes a brand lockup (tagline, house mark, subtitle), a headline rule and a mouse scroll hint. All tour frames and the hero move to WebP. |
+| 2026-12-02 | Neon Postgres connected; `apps/api` reads/writes real data, with the in-code mocks as a fallback only. Starting the admin dashboard, so the client can add real products/projects/leads themselves. |
 
 
 ### Isolated production browser check (2026-12-01)
