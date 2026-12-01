@@ -1,6 +1,6 @@
 import timeline from "./timeline.json";
 
-/** Timeline of the villa tour: which scroll position shows which frame, and what text goes with it. */
+/** Timeline of the hero tour: which scroll position shows which frame, and what text goes with it. */
 
 // Frame range, cuts and crop focus live in timeline.json, shared with scripts/optimize-frames.mjs.
 export const FIRST_FRAME = timeline.first;
