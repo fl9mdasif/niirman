@@ -12,7 +12,12 @@ leads.post("/leads", async (req, res, next) => {
   }
 
   // TODO: verify result.data.turnstileToken with Cloudflare before storing.
-  const { turnstileToken: _token, ...lead } = result.data;
+  // Only pick the fields the OrderLead table actually has: `type` and the (always-empty)
+  // honeypot `website` are part of the input schema but aren't columns, and Prisma rejects
+  // any extra key outright.
+  const { productId, productName, fullName, phone, whatsapp, district, address, quantity, unit, preferredDate, note } =
+    result.data;
+  const lead = { productId, productName, fullName, phone, whatsapp, district, address, quantity, unit, preferredDate, note };
 
   try {
     if (db) {
