@@ -206,3 +206,14 @@ The browser tooling was withdrawn during Phase 2, so none of the following has b
 | 2026-12-01 | Phase 2 done: every homepage section from agent.md §5, in both languages. |
 | 2026-12-01 | Phase 3 done: hero copy is Niirman’s own, the pictures are named as a visualization, and the card books a consultation. |
 | 2026-12-01 | Phase 4: contrast, tap targets, markup accessibility, SEO files and two responsive fixes. Browser checks still outstanding. |
+
+
+### Isolated production browser check (2026-12-01)
+
+- Built and served with NEXT_DIST_DIR=.next-prod on port 3001, separate from the dev server on port 3000.
+- Lighthouse EN desktop: Performance 100, Accessibility 97, SEO 100; LCP 0.3 s.
+- Lighthouse EN mobile: Performance 64, Accessibility 96, SEO 100; LCP 20.7 s.
+- Lighthouse BN mobile: Performance 65, Accessibility 96, SEO 100; LCP 25.4 s.
+- At widths 360, 390, 768, 1024, 1280 and 1440 in both languages, the document fits the viewport and there are no browser console errors or failed requests.
+- EN and BN desktop and mobile opening-viewport screenshots are saved in apps/web/artifacts/.
+- Mobile Performance 85+ remains unmet; the hero image is the LCP element. Investigate its late mobile render before launch.
