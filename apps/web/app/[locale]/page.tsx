@@ -1,15 +1,20 @@
 import { BookingCard } from "@/components/BookingCard";
 import { Header } from "@/components/Header";
 import { ScrollHero } from "@/components/ScrollHero";
+import { MarketHighlight } from "@/components/home/MarketHighlight";
 import { TrustStrip } from "@/components/home/TrustStrip";
+import { getFeaturedProducts } from "@/lib/api";
 
-export default function Home() {
+export default async function Home() {
+  const products = await getFeaturedProducts();
+
   return (
     <>
       <Header />
       <main id="top">
         <ScrollHero />
         <TrustStrip />
+        {products.length > 0 && <MarketHighlight products={products} />}
 
         <section id="book" className="mx-auto grid max-w-6xl scroll-mt-12 items-center gap-10 px-5 py-24 md:grid-cols-2 md:px-9">
           <div>

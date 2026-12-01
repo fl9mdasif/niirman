@@ -7,3 +7,4 @@ allowBuilds:
   esbuild: false
 minimumReleaseAgeExclude:
   - lucide-react@1.85.0
+  - '@marsidev/react-turnstile@1.6.4'
