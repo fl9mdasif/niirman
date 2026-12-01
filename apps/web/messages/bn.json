@@ -134,6 +134,10 @@
     "services": "সেবা",
     "projects": "প্রকল্প",
     "process": "ধাপ",
-    "contact": "যোগাযোগ"
+    "contact": "যোগাযোগ",
+    "reviews": "মতামত",
+    "menu": "প্রধান",
+    "openMenu": "মেনু খুলুন",
+    "closeMenu": "মেনু বন্ধ করুন"
   }
 }

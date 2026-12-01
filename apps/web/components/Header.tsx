@@ -1,21 +1,19 @@
 "use client";
 
 import { useEffect, useState, type MouseEvent } from "react";
-import { CHAPTERS } from "@/lib/chapters";
+import { useTranslations } from "next-intl";
 import { scrollToTarget } from "@/lib/scroll";
 import { LanguageSwitch } from "./LanguageSwitch";
 
-const links = [
-  { id: "spaces", label: "The Spaces" },
-  { id: "amenities", label: "Amenities" },
-  { id: "gallery", label: "Gallery" },
-  { id: "reviews", label: "Reviews" },
-  { id: "host", label: "The Host" },
-];
+/** Each id is a section on the homepage. */
+const linkIds = ["market", "services", "projects", "process", "reviews"] as const;
 
 export function Header() {
+  const t = useTranslations("Nav");
+  const book = useTranslations("Consultation");
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
+  const links = linkIds.map((id) => ({ id, label: t(id) }));
 
   useEffect(() => {
     const update = () => {
@@ -36,12 +34,13 @@ export function Header() {
   function go(event: MouseEvent, id: string) {
     event.preventDefault();
     setOpen(false);
-    scrollToTarget(id, CHAPTERS.find((c) => c.id === id));
+    // Every nav target is a section below the hero, so no tour chapter is involved.
+    scrollToTarget(id);
   }
 
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${solid || open ? "bg-ink/90 backdrop-blur-md" : ""}`}>
-      <nav aria-label="Main" className="flex items-center gap-6 px-5 py-4 md:px-9">
+      <nav aria-label={t("menu")} className="flex items-center gap-6 px-5 py-4 md:px-9">
         <a href="#top" onClick={(e) => go(e, "top")} className="mr-auto flex min-h-11 items-center gap-2.5 text-xl font-medium">
           <svg viewBox="0 0 24 24" className="h-6 w-6 text-amber" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M3 10.5 12 3l9 7.5" />
@@ -61,17 +60,17 @@ export function Header() {
         </ul>
         <LanguageSwitch className="-mx-2 sm:mx-0" />
         <a href="#book" onClick={(e) => go(e, "book")} className="hidden min-h-11 items-center rounded-full bg-cream px-5 text-[0.95rem] font-semibold text-ink transition-colors hover:bg-cream-bright sm:flex">
-          Check availability
+          {book("cta")}
         </a>
         <button type="button" className="grid h-11 w-11 place-items-center rounded-full border border-cream/25 lg:hidden"
-          aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
+          aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? t("closeMenu") : t("openMenu")} onClick={() => setOpen(!open)}>
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
             <path d={open ? "M6 6l12 12M18 6 6 18" : "M4 8h16M4 16h16"} />
           </svg>
         </button>
       </nav>
       <ul id="mobile-menu" hidden={!open} className="border-t border-cream/10 px-5 pb-4 lg:hidden">
-        {[...links, { id: "book", label: "Check availability" }].map((l) => (
+        {[...links, { id: "book", label: book("cta") }].map((l) => (
           <li key={l.id}>
             <a href={`#${l.id}`} onClick={(e) => go(e, l.id)} className="flex min-h-12 items-center text-lg">{l.label}</a>
           </li>

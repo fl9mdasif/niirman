@@ -134,6 +134,10 @@
     "services": "Services",
     "projects": "Projects",
     "process": "Process",
-    "contact": "Contact"
+    "contact": "Contact",
+    "reviews": "Reviews",
+    "menu": "Main",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   }
 }
