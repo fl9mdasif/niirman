@@ -4,7 +4,7 @@ Tracks the homepage work against [agent.md](agent.md). Update this file when a s
 
 **Status key:** `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
-**Last updated:** 2026-12-01 (Phase 2 done)
+**Last updated:** 2026-12-01 (Phase 3 done)
 
 ---
 
@@ -146,10 +146,21 @@ Font: **Hanken Grotesk**, a sans-serif. agent.md wants a serif for headings, and
 - The Buy Now modal needs `NEXT_PUBLIC_API_URL`; the API validates and logs the lead but does not store it.
 - React Compiler reports one warning: it skips memoising `BuyNowModal` because react-hook-form returns functions. Behaviour is unaffected.
 
-## Phase 3: Hero content (after your approval)
+## Phase 3: Hero content ✅ (2026-12-01)
 
-- [ ] Change the villa text to Niirman content: "Book a private viewing", the check-in/check-out form, the nav items (Spaces, Amenities, Reviews, The Host) and the chapter copy
-- [ ] Decide whether the booking card becomes the Cal.com CTA
+Approved by the client, who also chose how to describe the pictures.
+
+- [x] `1cf189a`: headline "Designed here. Built **to last.**", with the services and the city underneath
+- [x] `1cf189a`: the seven scroll chapters now describe the build — Site, Structure, Light, Layout, Services, Finish, Handover
+- [x] `1cf189a`: the booking card is a consultation card (name, phone, what they want to build) that prefills the Cal popup
+- [x] `0878676`: header nav (done in Phase 2)
+- [x] `5599e05`: the alt text says the picture is a visualization
+
+**How the pictures are described.** They are a 3D visualization, not a finished Niirman project. The line under the headline and the alt text both say so, so nobody is led to think the house is work the company has completed. Replace the frames with real project photography when it exists; that means re-running `pnpm --filter web frames` over 715 new renders.
+
+**Untouched, as promised:** every `id`, `from` and `still` frame in `lib/chapters.ts`, and all of `ScrollHero`, `HeroScene`, `frame-store.ts` and `portrait-hero.ts`. Only label, title, accent and body strings changed, so the animation and picture timing are exactly as they were.
+
+**By decision, the hero stays English only.** On the Bangla page the hero text is still English while everything below it is Bangla.
 
 ## Phase 4: Quality checks (agent.md §8–10)
 
@@ -164,7 +175,7 @@ Font: **Hanken Grotesk**, a sans-serif. agent.md wants a serif for headings, and
 
 ## Open questions / blockers
 
-1. **Heading font:** The hero uses Hanken Grotesk, a sans-serif. Should headings use **Playfair Display** or **Cormorant Garamond**? agent.md requires your approval before adding one.
+1. ~~Heading font~~ — settled: Playfair Display.
 2. **Business facts (placeholders until you supply them):** product prices and brands, project list and photos, stats numbers, testimonials, the expert's name, photo and phone, the address and email, and social links.
 3. **Cal.com:** the real `CAL_LINK`, and the Turnstile site key.
 4. **API:** when will the real API be ready? Until then the site uses mock data.
@@ -179,3 +190,4 @@ Font: **Hanken Grotesk**, a sans-serif. agent.md wants a serif for headings, and
 | 2026-12-01 | Phase 0 done: git and GitHub, pnpm monorepo (`apps/web`, `apps/api`, `packages/shared`), shared schemas with tests, API skeleton. |
 | 2026-12-01 | Phase 1 done: both languages on one URL with a header switch, fonts, data layer, SectionHeading and skeletons, Cal.com hook. |
 | 2026-12-01 | Phase 2 done: every homepage section from agent.md §5, in both languages. |
+| 2026-12-01 | Phase 3 done: hero copy is Niirman’s own, the pictures are named as a visualization, and the card books a consultation. |
