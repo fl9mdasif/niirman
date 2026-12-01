@@ -1,0 +1,46 @@
+"use client";
+
+import { useCallback, useEffect, useRef } from "react";
+import { getCalApi } from "@calcom/embed-react";
+
+const NAMESPACE = "niirman";
+/** Empty until the client supplies their Cal.com link, so the button says so instead of failing. */
+const calLink = process.env.NEXT_PUBLIC_CAL_LINK ?? "";
+
+export const isBookingConnected = calLink !== "";
+
+/**
+ * Opens the Cal.com booking popup, themed to match the site.
+ * Shared by the hero's booking card and the consultation section.
+ */
+export function useCalBooking() {
+  const api = useRef<Awaited<ReturnType<typeof getCalApi>>>(null);
+
+  useEffect(() => {
+    if (!isBookingConnected) return;
+    let cancelled = false;
+    getCalApi({ namespace: NAMESPACE }).then((cal) => {
+      if (cancelled) return;
+      api.current = cal;
+      cal("ui", {
+        theme: "dark",
+        hideEventTypeDetails: false,
+        cssVarsPerTheme: {
+          light: { "cal-brand": "#e8a33d" },
+          dark: { "cal-brand": "#e8a33d" },
+        },
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const openBooking = useCallback(() => {
+    if (!api.current) return false;
+    api.current("modal", { calLink });
+    return true;
+  }, []);
+
+  return { openBooking, isBookingConnected };
+}

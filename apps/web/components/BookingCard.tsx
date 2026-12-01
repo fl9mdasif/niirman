@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { useCalBooking } from "@/lib/use-cal-booking";
 
 const field =
   "min-h-14 w-full rounded-xl border border-cream/20 bg-cream/5 px-3.5 pt-6 pb-1.5 text-base text-cream [color-scheme:dark] focus:border-amber";
@@ -16,12 +17,13 @@ export function BookingCard() {
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [message, setMessage] = useState("");
+  const { openBooking } = useCalBooking();
 
   function submit(event: FormEvent) {
     event.preventDefault();
     if (checkOut <= checkIn) return setMessage("Check-out needs to be after check-in.");
-    // No booking backend yet: say so instead of pretending the request went through.
-    setMessage("Online booking isn’t connected yet, so nothing was sent.");
+    // Hands over to the Cal.com popup. Until the booking link is set up, say so plainly.
+    if (!openBooking()) setMessage("Online booking isn’t connected yet, so nothing was sent.");
   }
 
   return (
@@ -52,7 +54,7 @@ export function BookingCard() {
           </select>
         </div>
       </div>
-      <button type="submit" className="mt-3 min-h-12 w-full rounded-full bg-cream font-semibold text-ink transition-colors hover:bg-cream-bright">
+      <button type="submit" data-cta="book-meeting" className="mt-3 min-h-12 w-full rounded-full bg-cream font-semibold text-ink transition-colors hover:bg-cream-bright">
         Check availability
       </button>
       <p role="status" className="mt-2 text-sm text-amber empty:mt-0">{message}</p>
