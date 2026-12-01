@@ -4,7 +4,7 @@ Tracks the homepage work against [agent.md](agent.md). Update this file when a s
 
 **Status key:** `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
-**Last updated:** 2026-12-01 (Phase 0 done)
+**Last updated:** 2026-12-01 (Phase 1 done)
 
 ---
 
@@ -15,7 +15,10 @@ Tracks the homepage work against [agent.md](agent.md). Update this file when a s
 | Repo structure | Move to a pnpm monorepo first (`apps/web`, `apps/api`, `packages/shared`) and run `git init`. |
 | Hero visuals | Leave unchanged. Only the CTA connects to Cal.com. |
 | Hero villa text | Keep it for now. Changing it to Niirman content is a separate task later (Phase 3) and needs your approval first. |
-| Hero i18n | The hero stays English only. Only the new sections get `/en` and `/bn`. |
+| Hero i18n | The hero stays English only. Only the new sections are bilingual. |
+| **URL and language** | **Differs from agent.md §2.** The address is always `niirman.com`, with no `/en` or `/bn`. The language comes from an EN / বাং switch in the header and is kept in the `NEXT_LOCALE` cookie; a first visit opens in English. Trade-off the client accepted: search engines only see the English page. |
+| **Animation** | **Differs from agent.md §2.** GSAP, not Framer Motion, since the hero already uses it and it avoids a second animation library. Medium intensity: scroll reveals of 400–600 ms, staggered cards, a small lift and amber glow on hover, counting numbers. Nothing moves when `prefers-reduced-motion` is set. |
+| Design method | Follow the `ui-ux-pro-max` skill. Its search script needs Python, which is not installed here, so its CSV data and `references/` are read directly instead. |
 | Design references | Now in `docs/design/ref-1-solstice.jpg` (Solstice) and `docs/design/ref-2-luxe-haven.jpg` (Luxe Haven). They are JPGs, not the PNGs agent.md mentions. |
 | Large files | The 4K source renders (`assets/source/`, 295 MB) stay out of git; keep a backup elsewhere. The web frames (`apps/web/public/frames`, 170 MB) are in git. |
 | Git workflow | Remote is `github.com/fl9mdasif/niirman` on `main`. After each sub-phase: test, commit, push. After each phase: full test, update this file, then push. |
@@ -92,11 +95,19 @@ Font: **Hanken Grotesk**, a sans-serif. agent.md wants a serif for headings, and
 - The API data is clearly marked placeholder: one product and one project.
 - pnpm skipped esbuild's install script (`pnpm approve-builds`). tsx and vitest work without it.
 
-## Phase 1: Shared pieces
+## Phase 1: Shared pieces ✅ (2026-12-01)
 
-- [ ] Set up next-intl: `/en` and `/bn` routes, `messages/en.json` and `bn.json`, and the Hind Siliguri font (read the Next 16 docs first: is `middleware` now `proxy`?)
-- [ ] Install the libraries: Framer Motion, React Hook Form, lucide-react, `@calcom/embed-react`; use `@niirman/shared` in web
-- [ ] Add colour tokens derived from the existing ones, if needed (for example a lighter surface panel)
+- [x] 1a `21c6fed`: next-intl via `next/root-params`, both languages statically prerendered; Playfair Display for headings, Hind Siliguri for Bangla, new `font-display` / `font-body` tokens
+- [x] 1b `f9da010`: `lib/catalog.ts` + `lib/api.ts` (cached 5 minutes with `use cache` and `cacheLife`), placeholder mocks, vitest in web
+- [x] 1c `cde1344`: `SectionHeading` and the card skeletons
+- [x] 1d `57d7ba0`: one URL for every language, EN / বাং switch in the header
+- [x] 1e `ae0247c`: `useCalBooking` hook; the hero card opens the Cal popup
+- [x] 1f: fresh clone from GitHub, install, 20 tests, build and lint all pass
+
+**Known gaps, by design for now:**
+- The Cal popup needs `NEXT_PUBLIC_CAL_LINK`. Until it is set the card says booking is not connected.
+- The language switch reloads the page rather than navigating on the client; a client-side switch swaps the root layout and React then fights GSAP over the hero nodes.
+- No new colour token was needed yet.
 - [ ] `lib/api.ts`: `getFeaturedProducts()` and `getFeaturedProjects()`, returning mock data from `mocks/*.ts`
 - [ ] `SectionHeading`: centred title with thin accent lines and a dot on each side
 - [ ] `useCalBooking()` hook and the Cal.com popup themed with `amber`
@@ -153,3 +164,4 @@ For each section: build it, check desktop and mobile, check `/bn`, then commit.
 | 2026-11-29 | Moved the hero wordmark "Niirman" right of the villa and lowered it on large screens so it lines up with the roof. |
 | 2026-12-01 | Read agent.md, recorded the current state and created this file. |
 | 2026-12-01 | Phase 0 done: git and GitHub, pnpm monorepo (`apps/web`, `apps/api`, `packages/shared`), shared schemas with tests, API skeleton. |
+| 2026-12-01 | Phase 1 done: both languages on one URL with a header switch, fonts, data layer, SectionHeading and skeletons, Cal.com hook. |
