@@ -6,7 +6,7 @@ import { services } from "@/content/services";
 import { pick } from "@/lib/localized";
 
 const heading = "font-display text-sm tracking-widest text-cream uppercase";
-const link = "font-body flex min-h-9 items-center text-sm text-cream/70 transition-colors hover:text-cream";
+const link = "font-body flex min-h-11 items-center text-sm text-cream/70 transition-colors hover:text-cream";
 
 /** Site footer: about, links, contact and the language switch (agent.md §6.11). */
 export function Footer() {
@@ -105,7 +105,8 @@ export function Footer() {
             <LanguageSwitch />
           </div>
         </div>
-        <p className="font-body px-5 pb-5 text-xs text-cream/40 md:px-9">{t("placeholderNote")}</p>
+        {/* cream/55 keeps this above 4.5:1 on the footer's darker background. */}
+        <p className="font-body px-5 pb-5 text-xs text-cream/55 md:px-9">{t("placeholderNote")}</p>
       </div>
     </footer>
   );
