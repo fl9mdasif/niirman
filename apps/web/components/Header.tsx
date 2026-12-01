@@ -3,6 +3,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { CHAPTERS } from "@/lib/chapters";
 import { scrollToTarget } from "@/lib/scroll";
+import { LanguageSwitch } from "./LanguageSwitch";
 
 const links = [
   { id: "spaces", label: "The Spaces" },
@@ -58,6 +59,7 @@ export function Header() {
             </li>
           ))}
         </ul>
+        <LanguageSwitch className="-mx-2 sm:mx-0" />
         <a href="#book" onClick={(e) => go(e, "book")} className="hidden min-h-11 items-center rounded-full bg-cream px-5 text-[0.95rem] font-semibold text-ink transition-colors hover:bg-cream-bright sm:flex">
           Check availability
         </a>

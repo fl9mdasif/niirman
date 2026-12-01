@@ -11,6 +11,7 @@
     "frames": "node scripts/optimize-frames.mjs"
   },
   "dependencies": {
+    "@calcom/embed-react": "^1.5.3",
     "@gsap/react": "^2.1.2",
     "@niirman/shared": "workspace:*",
     "gsap": "^3.15.1",
