@@ -1,4 +1,4 @@
-// Compresses the 4K renders in ../asstes into web-sized JPEGs in public/. Run from web/: npm run frames
+// Compresses the 4K renders in ../assets/source into web-sized JPEGs in public/. Run from web/: npm run frames
 //
 // Resizing and encoding happen in an installed Chrome or Edge (headless): good resampling,
 // fast, and no native Node module. Set CHROME_PATH if neither is in its usual place.
@@ -11,7 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const assets = path.resolve(root, "../asstes");
+const assets = path.resolve(root, "../assets/source");
 const source = path.join(assets, "frames_30fps_4k_hd_complete");
 const timeline = JSON.parse(await readFile(path.join(root, "lib/timeline.json"), "utf8"));
 const publicDir = path.join(root, "public");

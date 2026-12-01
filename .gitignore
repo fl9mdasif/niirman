@@ -9,7 +9,6 @@ coverage/
 next-env.d.ts
 
 # 4K source renders (backed up outside git)
-/asstes/
 /assets/source/
 
 # Env files: only .env.example is committed
