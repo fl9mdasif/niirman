@@ -12,6 +12,19 @@
 
 @theme inline {
   --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  /* Homepage sections use these two; they switch to Hind Siliguri on /bn. The hero keeps font-sans. */
+  --font-display: var(--font-heading);
+  --font-body: var(--font-text);
+}
+
+:root {
+  --font-heading: var(--font-playfair), Georgia, serif;
+  --font-text: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root:lang(bn) {
+  --font-heading: var(--font-hind), var(--font-hanken), sans-serif;
+  --font-text: var(--font-hind), var(--font-hanken), sans-serif;
 }
 
 html,
