@@ -4,7 +4,7 @@ Tracks the homepage work against [agent.md](agent.md). Update this file when a s
 
 **Status key:** `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
-**Last updated:** 2026-12-01 (Phase 3 done)
+**Last updated:** 2026-12-01 (Phase 4 partly done)
 
 ---
 
@@ -162,16 +162,30 @@ Approved by the client, who also chose how to describe the pictures.
 
 **By decision, the hero stays English only.** On the Bangla page the hero text is still English while everything below it is Bangla.
 
-## Phase 4: Quality checks (agent.md §8–10)
+## Phase 4: Quality checks (agent.md §8–10) — partly done
 
-- [ ] Breakpoints 360, 390, 768, 1024, 1280 and 1440 — **not yet checked in a browser.** The browser tools were removed part-way through Phase 2, so the later sections were verified by build and HTML only
-- [x] Contrast of at least 4.5:1 (checked by calculation; the faintest text is now 5.44:1), focus ring from `:focus-visible`, 44px tap targets, `alt` text from the data
-- [ ] `/bn`: no text overflow, the Bangla font loads, Bangla digits show
-- [ ] Lighthouse mobile: Performance 85+, Accessibility 95+, SEO 95+
-- [x] `pnpm -w build` and `pnpm -w test` (20 tests) pass from a fresh clone, with no TypeScript errors
-- [ ] Desktop and mobile screenshots for EN and BN — blocked with no browser tool
+### Checked and fixed
+- [x] **Contrast.** Worked out for every text colour on its background. The faintest, the footer placeholder note, was 3.45:1 and is now 5.44:1 (`fc1a892`). Everything else is 5.59:1 or better.
+- [x] **Tap targets.** Every button and link is at least 44px tall. Footer links were 36px (`fc1a892`).
+- [x] **Markup accessibility.** No duplicate ids. No button or link without an accessible name. Every image has alt text. Landmarks (header, nav, main, footer) all present. `html lang` follows the chosen language.
+- [x] **Build and tests.** `pnpm -w build`, `pnpm -w test` (20 tests) and `pnpm -w lint` pass from a fresh clone of GitHub. No TypeScript errors.
+- [x] **SEO basics** (`63664ab`): robots.txt, sitemap.xml, `metadataBase`, a canonical URL, Open Graph and Twitter cards. Titles and descriptions come from the message files, so they follow the language.
+- [x] **Two responsive defects found and fixed** (`fb84373`, `63664ab`): product cards did not fill their column, and the trust strip left an empty cell in its last row at medium widths.
+- [x] **First load.** 296 KB of gzipped JavaScript across all chunks. The Cal.com embed is now fetched on demand rather than shipped to everyone.
 
----
+### Still to do — needs a browser
+The browser tooling was withdrawn during Phase 2, so none of the following has been seen running. **Someone should open the site and check these before launch.**
+
+- [ ] Breakpoints 360, 390, 768, 1024, 1280 and 1440, in both languages. The later sections were only ever checked through the build and the HTML.
+- [ ] `/bn`: no text overflow in cards, chips or buttons. Bangla is often longer than English, and no Bangla layout has been seen rendered.
+- [ ] Lighthouse mobile: Performance 85+, Accessibility 95+, SEO 95+.
+- [ ] No console errors in the browser.
+- [ ] Desktop and mobile screenshots for EN and BN, for the pull request.
+- [ ] That the quotes really do drift right to left, and hold still on hover, on focus and from the pause button.
+
+### Worth doing, not done
+- **The hero stills are JPEG.** `hero-main.jpg` is 614 KB and is the largest-contentful paint on desktop; on phones the 1400px version is 211 KB. AVIF or WebP would roughly halve both. It was left alone because the hero is protected and the 715 tour frames would have to be re-encoded with it.
+- **Heading order.** Seven chapter `h2`s sit before the hero `h1` in the HTML. In practice only one heading is visible at a time, and hidden ones are kept out of the accessibility tree, so this is probably not a real fault — but Lighthouse should confirm it, since fixing it would mean reordering elements inside the hero.
 
 ## Open questions / blockers
 
@@ -191,3 +205,4 @@ Approved by the client, who also chose how to describe the pictures.
 | 2026-12-01 | Phase 1 done: both languages on one URL with a header switch, fonts, data layer, SectionHeading and skeletons, Cal.com hook. |
 | 2026-12-01 | Phase 2 done: every homepage section from agent.md §5, in both languages. |
 | 2026-12-01 | Phase 3 done: hero copy is Niirman’s own, the pictures are named as a visualization, and the card books a consultation. |
+| 2026-12-01 | Phase 4: contrast, tap targets, markup accessibility, SEO files and two responsive fixes. Browser checks still outstanding. |
