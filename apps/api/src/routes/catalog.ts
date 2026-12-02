@@ -41,3 +41,48 @@ catalog.get("/projects", async (req, res, next) => {
     next(error);
   }
 });
+
+// One product/project by slug, for its own page. 404 when there is no match.
+catalog.get("/products/:slug", async (req, res, next) => {
+  try {
+    if (db) {
+      const row = await db.product.findUnique({ where: { slug: req.params.slug } });
+      if (!row) {
+        res.status(404).json({ ok: false, error: "Not found" });
+        return;
+      }
+      res.json(toProduct(row));
+      return;
+    }
+    const match = placeholderProducts.find((p) => p.slug === req.params.slug);
+    if (!match) {
+      res.status(404).json({ ok: false, error: "Not found" });
+      return;
+    }
+    res.json(match);
+  } catch (error) {
+    next(error);
+  }
+});
+
+catalog.get("/projects/:slug", async (req, res, next) => {
+  try {
+    if (db) {
+      const row = await db.project.findUnique({ where: { slug: req.params.slug } });
+      if (!row) {
+        res.status(404).json({ ok: false, error: "Not found" });
+        return;
+      }
+      res.json(toProject(row));
+      return;
+    }
+    const match = placeholderProjects.find((p) => p.slug === req.params.slug);
+    if (!match) {
+      res.status(404).json({ ok: false, error: "Not found" });
+      return;
+    }
+    res.json(match);
+  } catch (error) {
+    next(error);
+  }
+});

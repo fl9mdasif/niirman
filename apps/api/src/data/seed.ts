@@ -15,21 +15,16 @@ async function main() {
     const data = {
       slug: p.slug,
       category: dbEnum(p.category) as never,
-      nameEn: p.name.en,
-      nameBn: p.name.bn,
+      name: p.name,
       brand: p.brand,
-      specEn: p.spec.en,
-      specBn: p.spec.bn,
+      description: p.description,
       price: p.price,
-      unitEn: p.unit.en,
-      unitBn: p.unit.bn,
+      unit: p.unit,
       minOrder: p.minOrder,
-      deliveryAreaEn: p.deliveryArea.en,
-      deliveryAreaBn: p.deliveryArea.bn,
+      deliveryArea: p.deliveryArea,
       badge: (p.badge ? dbEnum(p.badge) : null) as never,
       imageSrc: p.image.src,
-      imageAltEn: p.image.alt.en,
-      imageAltBn: p.image.alt.bn,
+      imageAlt: p.image.alt,
       featured: p.featured,
     };
     await db.product.upsert({ where: { slug: p.slug }, create: data, update: data });
@@ -38,17 +33,15 @@ async function main() {
   for (const p of projects) {
     const data = {
       slug: p.slug,
-      nameEn: p.name.en,
-      nameBn: p.name.bn,
-      locationEn: p.location.en,
-      locationBn: p.location.bn,
+      name: p.name,
+      location: p.location,
+      description: p.description,
       status: p.status,
       type: p.type,
       landKatha: p.landKatha,
       floors: p.floors,
       imageSrc: p.image.src,
-      imageAltEn: p.image.alt.en,
-      imageAltBn: p.image.alt.bn,
+      imageAlt: p.image.alt,
       featured: p.featured,
     };
     await db.project.upsert({ where: { slug: p.slug }, create: data, update: data });

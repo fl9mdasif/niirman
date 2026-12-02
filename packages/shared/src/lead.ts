@@ -33,3 +33,19 @@ export const orderLeadSchema = z
 
 export type OrderLeadInput = z.input<typeof orderLeadSchema>;
 export type OrderLead = z.output<typeof orderLeadSchema>;
+
+/** A general "send us a message" request from the Contact page. No product is involved. */
+export const inquiryLeadSchema = z.object({
+  type: z.literal("inquiry"),
+  fullName: z.string().trim().min(2).max(100),
+  phone: bdPhoneSchema,
+  email: optional(z.string().trim().email()),
+  subject: z.string().trim().min(2).max(120),
+  message: z.string().trim().min(10).max(2000),
+  /** Hidden field; real people leave it empty. */
+  website: z.string().max(0, "Spam check failed").optional(),
+  turnstileToken: z.string().min(1),
+});
+
+export type InquiryLeadInput = z.input<typeof inquiryLeadSchema>;
+export type InquiryLead = z.output<typeof inquiryLeadSchema>;

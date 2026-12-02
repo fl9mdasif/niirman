@@ -3,69 +3,54 @@
 import { useId, useState, type FormEvent } from "react";
 import { productBadges, productCategories, type Product } from "@niirman/shared";
 import { ImageUpload } from "../ImageUpload";
+import { RichTextEditor } from "../RichTextEditor";
 
 export type ProductFormValues = {
   slug: string;
   category: string;
-  nameEn: string;
-  nameBn: string;
+  name: string;
   brand: string;
-  specEn: string;
-  specBn: string;
+  description: string;
   price: string; // empty string = "price on request"
-  unitEn: string;
-  unitBn: string;
+  unit: string;
   minOrder: string;
-  deliveryAreaEn: string;
-  deliveryAreaBn: string;
+  deliveryArea: string;
   badge: string; // "" = none
   imageSrc: string;
-  imageAltEn: string;
-  imageAltBn: string;
+  imageAlt: string;
   featured: boolean;
 };
 
 export const blankProduct: ProductFormValues = {
   slug: "",
   category: productCategories[0],
-  nameEn: "",
-  nameBn: "",
+  name: "",
   brand: "",
-  specEn: "",
-  specBn: "",
+  description: "",
   price: "",
-  unitEn: "",
-  unitBn: "",
+  unit: "",
   minOrder: "1",
-  deliveryAreaEn: "",
-  deliveryAreaBn: "",
+  deliveryArea: "",
   badge: "",
   imageSrc: "/placeholder.svg",
-  imageAltEn: "",
-  imageAltBn: "",
+  imageAlt: "",
   featured: false,
 };
 
-/** Flattens the nested {en, bn} shape the website uses into the form's flat field names. */
 export function productToForm(product: Product): ProductFormValues {
   return {
     slug: product.slug,
     category: product.category,
-    nameEn: product.name.en,
-    nameBn: product.name.bn,
+    name: product.name,
     brand: product.brand,
-    specEn: product.spec.en,
-    specBn: product.spec.bn,
+    description: product.description,
     price: product.price === null ? "" : String(product.price),
-    unitEn: product.unit.en,
-    unitBn: product.unit.bn,
+    unit: product.unit,
     minOrder: String(product.minOrder),
-    deliveryAreaEn: product.deliveryArea.en,
-    deliveryAreaBn: product.deliveryArea.bn,
+    deliveryArea: product.deliveryArea,
     badge: product.badge ?? "",
     imageSrc: product.image.src,
-    imageAltEn: product.image.alt.en,
-    imageAltBn: product.image.alt.bn,
+    imageAlt: product.image.alt,
     featured: product.featured,
   };
 }
@@ -75,23 +60,23 @@ export function formToPayload(values: ProductFormValues) {
   return {
     slug: values.slug.trim(),
     category: values.category,
-    nameEn: values.nameEn.trim(),
-    nameBn: values.nameBn.trim(),
+    name: values.name.trim(),
     brand: values.brand.trim(),
-    specEn: values.specEn.trim(),
-    specBn: values.specBn.trim(),
+    description: values.description.trim(),
     price: values.price.trim() === "" ? null : Number(values.price),
-    unitEn: values.unitEn.trim(),
-    unitBn: values.unitBn.trim(),
+    unit: values.unit.trim(),
     minOrder: Number(values.minOrder),
-    deliveryAreaEn: values.deliveryAreaEn.trim(),
-    deliveryAreaBn: values.deliveryAreaBn.trim(),
+    deliveryArea: values.deliveryArea.trim(),
     badge: values.badge === "" ? null : values.badge,
     imageSrc: values.imageSrc.trim(),
-    imageAltEn: values.imageAltEn.trim(),
-    imageAltBn: values.imageAltBn.trim(),
+    imageAlt: values.imageAlt.trim(),
     featured: values.featured,
   };
+}
+
+/** Same payload shape as formToPayload, built from a saved Product row — used by the table's inline star toggle. */
+export function productPayloadFromProduct(product: Product) {
+  return formToPayload(productToForm(product));
 }
 
 const field =
@@ -124,6 +109,7 @@ export function ProductForm({
 }) {
   const id = useId();
   const [values, setValues] = useState(initial);
+  const [imageUploading, setImageUploading] = useState(false);
   const set = <K extends keyof ProductFormValues>(key: K, value: ProductFormValues[K]) =>
     setValues((v) => ({ ...v, [key]: value }));
 
@@ -161,16 +147,13 @@ export function ProductForm({
           </select>
         </Field>
 
-        <Field htmlFor={`${id}-nameEn`} label="Name (English)">
-          <input id={`${id}-nameEn`} required value={values.nameEn} onChange={(e) => set("nameEn", e.target.value)} className={field} />
+        <Field htmlFor={`${id}-name`} label="Name">
+          <input id={`${id}-name`} required value={values.name} onChange={(e) => set("name", e.target.value)} className={field} />
         </Field>
-        <Field htmlFor={`${id}-nameBn`} label="Name (Bangla)">
-          <input id={`${id}-nameBn`} required value={values.nameBn} onChange={(e) => set("nameBn", e.target.value)} className={field} />
-        </Field>
-
         <Field htmlFor={`${id}-brand`} label="Brand">
           <input id={`${id}-brand`} required value={values.brand} onChange={(e) => set("brand", e.target.value)} className={field} />
         </Field>
+
         <Field htmlFor={`${id}-badge`} label="Badge">
           <select id={`${id}-badge`} value={values.badge} onChange={(e) => set("badge", e.target.value)} className={field}>
             <option value="" className="bg-ink">
@@ -183,14 +166,6 @@ export function ProductForm({
             ))}
           </select>
         </Field>
-
-        <Field htmlFor={`${id}-specEn`} label="Spec (English)">
-          <input id={`${id}-specEn`} required value={values.specEn} onChange={(e) => set("specEn", e.target.value)} className={field} />
-        </Field>
-        <Field htmlFor={`${id}-specBn`} label="Spec (Bangla)">
-          <input id={`${id}-specBn`} required value={values.specBn} onChange={(e) => set("specBn", e.target.value)} className={field} />
-        </Field>
-
         <Field htmlFor={`${id}-price`} label="Price (৳, blank = on request)">
           <input
             id={`${id}-price`}
@@ -202,6 +177,7 @@ export function ProductForm({
             className={field}
           />
         </Field>
+
         <Field htmlFor={`${id}-minOrder`} label="Minimum order">
           <input
             id={`${id}-minOrder`}
@@ -214,34 +190,36 @@ export function ProductForm({
             className={field}
           />
         </Field>
-
-        <Field htmlFor={`${id}-unitEn`} label="Unit (English)">
-          <input id={`${id}-unitEn`} required value={values.unitEn} onChange={(e) => set("unitEn", e.target.value)} className={field} />
-        </Field>
-        <Field htmlFor={`${id}-unitBn`} label="Unit (Bangla)">
-          <input id={`${id}-unitBn`} required value={values.unitBn} onChange={(e) => set("unitBn", e.target.value)} className={field} />
+        <Field htmlFor={`${id}-unit`} label="Unit">
+          <input id={`${id}-unit`} required value={values.unit} onChange={(e) => set("unit", e.target.value)} className={field} />
         </Field>
 
-        <Field htmlFor={`${id}-deliveryAreaEn`} label="Delivery area (English)">
+        <Field htmlFor={`${id}-deliveryArea`} label="Delivery area">
           <input
-            id={`${id}-deliveryAreaEn`}
+            id={`${id}-deliveryArea`}
             required
-            value={values.deliveryAreaEn}
-            onChange={(e) => set("deliveryAreaEn", e.target.value)}
+            value={values.deliveryArea}
+            onChange={(e) => set("deliveryArea", e.target.value)}
             className={field}
           />
         </Field>
-        <Field htmlFor={`${id}-deliveryAreaBn`} label="Delivery area (Bangla)">
+        <Field htmlFor={`${id}-imageAlt`} label="Image description">
           <input
-            id={`${id}-deliveryAreaBn`}
+            id={`${id}-imageAlt`}
             required
-            value={values.deliveryAreaBn}
-            onChange={(e) => set("deliveryAreaBn", e.target.value)}
+            value={values.imageAlt}
+            onChange={(e) => set("imageAlt", e.target.value)}
             className={field}
           />
         </Field>
 
-        <ImageUpload value={values.imageSrc} onChange={(url) => set("imageSrc", url)} folder="niirman/products" label="Image" />
+        <ImageUpload
+          value={values.imageSrc}
+          onChange={(url) => set("imageSrc", url)}
+          onUploadingChange={setImageUploading}
+          folder="niirman/products"
+          label="Image"
+        />
 
         <div className="flex items-center pb-2.5">
           <label className="flex items-center gap-2 text-sm text-cream/85">
@@ -255,24 +233,10 @@ export function ProductForm({
           </label>
         </div>
 
-        <Field htmlFor={`${id}-imageAltEn`} label="Image description (English)">
-          <input
-            id={`${id}-imageAltEn`}
-            required
-            value={values.imageAltEn}
-            onChange={(e) => set("imageAltEn", e.target.value)}
-            className={field}
-          />
-        </Field>
-        <Field htmlFor={`${id}-imageAltBn`} label="Image description (Bangla)">
-          <input
-            id={`${id}-imageAltBn`}
-            required
-            value={values.imageAltBn}
-            onChange={(e) => set("imageAltBn", e.target.value)}
-            className={field}
-          />
-        </Field>
+        <div className="sm:col-span-2">
+          <span className={label}>Description</span>
+          <RichTextEditor value={values.description} onChange={(html) => set("description", html)} />
+        </div>
       </div>
 
       {error && (
@@ -291,10 +255,10 @@ export function ProductForm({
         </button>
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || imageUploading}
           className="flex min-h-11 items-center rounded-full bg-amber px-5 text-sm font-semibold text-ink hover:bg-amber/90 disabled:opacity-60"
         >
-          {submitting ? "Saving…" : "Save"}
+          {submitting ? "Saving…" : imageUploading ? "Uploading image…" : "Save"}
         </button>
       </div>
     </form>

@@ -1,0 +1,122 @@
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import DOMPurify from "isomorphic-dompurify";
+import { ArrowLeft, Layers, MapPin, Maximize } from "lucide-react";
+import type { ProjectStatus, ProjectType } from "@niirman/shared";
+import { ConsultationCard } from "@/components/ConsultationCard";
+import { Header } from "@/components/Header";
+import { PageHeader } from "@/components/PageHeader";
+import { Footer } from "@/components/home/Footer";
+import { Gallery } from "@/components/ui/Gallery";
+import { formatNumber } from "@/lib/localized";
+import { getProjectBySlug, getProjects } from "@/lib/api";
+
+const statusLabels: Record<ProjectStatus, string> = { completed: "Completed", ongoing: "Ongoing", upcoming: "Upcoming" };
+const typeLabels: Record<ProjectType, string> = {
+  residential: "Residential",
+  commercial: "Commercial",
+  religious: "Religious",
+  interior: "Interior",
+};
+const fact = "flex items-center gap-1.5 text-sm text-cream/75";
+
+export async function generateStaticParams() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ slug: project.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await getProjectBySlug(slug);
+  if (!project) return {};
+  return {
+    title: `${project.name} | Niirman Projects`,
+    description: project.description.replace(/<[^>]+>/g, "").slice(0, 160),
+    alternates: { canonical: `/projects/${slug}` },
+  };
+}
+
+export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const project = await getProjectBySlug(slug);
+  if (!project) notFound();
+
+  return (
+    <>
+      <Header />
+      <main>
+        <PageHeader crumb={project.name} title={project.name} />
+
+        <div className="mx-auto max-w-5xl px-5 pb-16 md:px-9 md:pb-24">
+          <Link
+            href="/projects"
+            className="font-body mb-8 flex min-h-11 w-fit items-center gap-2 text-sm text-amber hover:text-amber/80"
+          >
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            All projects
+          </Link>
+
+          <div className="relative aspect-video overflow-hidden rounded-3xl bg-shade">
+            <Image
+              src={project.image.src}
+              alt={project.image.alt}
+              fill
+              unoptimized={project.image.src.endsWith(".svg")}
+              sizes="(max-width: 1024px) 100vw, 64rem"
+              className="object-cover"
+              priority
+            />
+          </div>
+
+          <span className="mt-6 inline-block rounded-full bg-glass px-3 py-1 text-xs font-semibold text-amber">
+            {statusLabels[project.status]}
+          </span>
+
+          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+            <li className={fact}>
+              <MapPin aria-hidden="true" className="size-4 text-amber" strokeWidth={1.5} />
+              {project.location}
+            </li>
+            {project.landKatha !== null && (
+              <li className={fact}>
+                <Maximize aria-hidden="true" className="size-4 text-amber/80" strokeWidth={1.5} />
+                {formatNumber(project.landKatha)} katha
+              </li>
+            )}
+            {project.floors !== null && (
+              <li className={fact}>
+                <Layers aria-hidden="true" className="size-4 text-amber/80" strokeWidth={1.5} />
+                {formatNumber(project.floors)} floors
+              </li>
+            )}
+            <li className={fact}>{typeLabels[project.type]}</li>
+          </ul>
+
+          <div
+            className="font-body prose-sm mt-6 max-w-2xl text-cream/80 [&_a]:text-amber [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
+            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(project.description) }}
+          />
+
+          {project.gallery.length > 0 && (
+            <div className="mt-10">
+              <h2 className="font-display text-xl text-cream">Gallery</h2>
+              <div className="mt-4">
+                <Gallery images={project.gallery} />
+              </div>
+            </div>
+          )}
+
+          <div className="mt-14 max-w-md">
+            <h2 className="font-display text-xl text-cream">Have a similar project in mind?</h2>
+            <div className="mt-4">
+              <ConsultationCard />
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}

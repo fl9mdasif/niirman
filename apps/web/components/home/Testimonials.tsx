@@ -4,19 +4,14 @@ import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { Pause, Play, Quote, Star } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { testimonials, type Testimonial } from "@/content/testimonials";
-import { formatNumber, pick } from "@/lib/localized";
 import { Reveal } from "./Reveal";
 
 /** Seconds each quote takes to cross; the whole loop scales with how many there are. */
 const SECONDS_PER_CARD = 9;
 
 function Card({ item, duplicate = false }: { item: Testimonial; duplicate?: boolean }) {
-  const t = useTranslations("Testimonials");
-  const locale = useLocale();
-
   return (
     <li
       // The second set only closes the loop, so screen readers hear each quote once.
@@ -24,15 +19,15 @@ function Card({ item, duplicate = false }: { item: Testimonial; duplicate?: bool
       className="flex w-[82vw] max-w-sm shrink-0 flex-col gap-4 rounded-3xl border border-cream/10 bg-glass p-6 sm:w-[24rem]"
     >
       <Quote aria-hidden="true" className="size-7 text-amber/70" strokeWidth={1.4} />
-      <blockquote className="font-body flex-1 text-cream/85">{pick(item.quote, locale)}</blockquote>
+      <blockquote className="font-body flex-1 text-cream/85">{item.quote}</blockquote>
       <div>
-        <p className="flex items-center gap-1" aria-label={t("rating", { count: formatNumber(item.rating, locale) })}>
+        <p className="flex items-center gap-1" aria-label={`${item.rating} out of 5`}>
           {Array.from({ length: item.rating }, (_, i) => (
             <Star key={i} aria-hidden="true" className="size-4 fill-amber text-amber" strokeWidth={1.5} />
           ))}
         </p>
-        <p className="font-display mt-2 text-cream">{pick(item.name, locale)}</p>
-        <p className="font-body text-sm text-cream/65">{pick(item.projectType, locale)}</p>
+        <p className="font-display mt-2 text-cream">{item.name}</p>
+        <p className="font-body text-sm text-cream/65">{item.projectType}</p>
       </div>
     </li>
   );
@@ -45,7 +40,6 @@ function Card({ item, duplicate = false }: { item: Testimonial; duplicate?: bool
  * and the quotes are scrolled by hand instead.
  */
 export function Testimonials() {
-  const t = useTranslations("Testimonials");
   const root = useRef<HTMLDivElement>(null);
   const tween = useRef<gsap.core.Tween | null>(null);
   /** Read inside GSAP callbacks, where React state would be stale. */
@@ -99,7 +93,7 @@ export function Testimonials() {
     <section id="reviews" aria-labelledby="reviews-title" className="scroll-mt-20 py-16 md:py-24">
       <div className="mx-auto max-w-7xl px-5 md:px-9">
         <Reveal>
-          <SectionHeading id="reviews-title" title={t("title")} subtitle={t("subtitle")} />
+          <SectionHeading id="reviews-title" title="What Clients Say" subtitle="Placeholder quotes until the client supplies real ones" />
         </Reveal>
 
         {moving && (
@@ -115,7 +109,7 @@ export function Testimonials() {
               ) : (
                 <Pause aria-hidden="true" className="size-4" strokeWidth={1.6} />
               )}
-              {paused ? t("play") : t("pause")}
+              {paused ? "Play" : "Pause"}
             </button>
           </div>
         )}

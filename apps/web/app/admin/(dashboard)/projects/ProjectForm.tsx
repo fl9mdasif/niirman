@@ -3,54 +3,48 @@
 import { useId, useState, type FormEvent } from "react";
 import { projectStatuses, projectTypes, type Project } from "@niirman/shared";
 import { ImageUpload } from "../ImageUpload";
+import { RichTextEditor } from "../RichTextEditor";
 
 export type ProjectFormValues = {
   slug: string;
-  nameEn: string;
-  nameBn: string;
-  locationEn: string;
-  locationBn: string;
+  name: string;
+  location: string;
+  description: string;
   status: string;
   type: string;
   landKatha: string; // empty = null
   floors: string; // empty = null
   imageSrc: string;
-  imageAltEn: string;
-  imageAltBn: string;
+  imageAlt: string;
   featured: boolean;
 };
 
 export const blankProject: ProjectFormValues = {
   slug: "",
-  nameEn: "",
-  nameBn: "",
-  locationEn: "",
-  locationBn: "",
+  name: "",
+  location: "",
+  description: "",
   status: projectStatuses[0],
   type: projectTypes[0],
   landKatha: "",
   floors: "",
   imageSrc: "/placeholder.svg",
-  imageAltEn: "",
-  imageAltBn: "",
+  imageAlt: "",
   featured: false,
 };
 
-/** Flattens the nested {en, bn} shape the website uses into the form's flat field names. */
 export function projectToForm(project: Project): ProjectFormValues {
   return {
     slug: project.slug,
-    nameEn: project.name.en,
-    nameBn: project.name.bn,
-    locationEn: project.location.en,
-    locationBn: project.location.bn,
+    name: project.name,
+    location: project.location,
+    description: project.description,
     status: project.status,
     type: project.type,
     landKatha: project.landKatha === null ? "" : String(project.landKatha),
     floors: project.floors === null ? "" : String(project.floors),
     imageSrc: project.image.src,
-    imageAltEn: project.image.alt.en,
-    imageAltBn: project.image.alt.bn,
+    imageAlt: project.image.alt,
     featured: project.featured,
   };
 }
@@ -59,19 +53,22 @@ export function projectToForm(project: Project): ProjectFormValues {
 export function formToPayload(values: ProjectFormValues) {
   return {
     slug: values.slug.trim(),
-    nameEn: values.nameEn.trim(),
-    nameBn: values.nameBn.trim(),
-    locationEn: values.locationEn.trim(),
-    locationBn: values.locationBn.trim(),
+    name: values.name.trim(),
+    location: values.location.trim(),
+    description: values.description.trim(),
     status: values.status,
     type: values.type,
     landKatha: values.landKatha.trim() === "" ? null : Number(values.landKatha),
     floors: values.floors.trim() === "" ? null : Number(values.floors),
     imageSrc: values.imageSrc.trim(),
-    imageAltEn: values.imageAltEn.trim(),
-    imageAltBn: values.imageAltBn.trim(),
+    imageAlt: values.imageAlt.trim(),
     featured: values.featured,
   };
+}
+
+/** Same payload shape as formToPayload, built from a saved Project row — used by the table's inline star toggle. */
+export function projectPayloadFromProject(project: Project) {
+  return formToPayload(projectToForm(project));
 }
 
 const field =
@@ -104,6 +101,7 @@ export function ProjectForm({
 }) {
   const id = useId();
   const [values, setValues] = useState(initial);
+  const [imageUploading, setImageUploading] = useState(false);
   const set = <K extends keyof ProjectFormValues>(key: K, value: ProjectFormValues[K]) =>
     setValues((v) => ({ ...v, [key]: value }));
 
@@ -147,28 +145,15 @@ export function ProjectForm({
           </Field>
         </div>
 
-        <Field htmlFor={`${id}-nameEn`} label="Name (English)">
-          <input id={`${id}-nameEn`} required value={values.nameEn} onChange={(e) => set("nameEn", e.target.value)} className={field} />
+        <Field htmlFor={`${id}-name`} label="Name">
+          <input id={`${id}-name`} required value={values.name} onChange={(e) => set("name", e.target.value)} className={field} />
         </Field>
-        <Field htmlFor={`${id}-nameBn`} label="Name (Bangla)">
-          <input id={`${id}-nameBn`} required value={values.nameBn} onChange={(e) => set("nameBn", e.target.value)} className={field} />
-        </Field>
-
-        <Field htmlFor={`${id}-locationEn`} label="Location (English)">
+        <Field htmlFor={`${id}-location`} label="Location">
           <input
-            id={`${id}-locationEn`}
+            id={`${id}-location`}
             required
-            value={values.locationEn}
-            onChange={(e) => set("locationEn", e.target.value)}
-            className={field}
-          />
-        </Field>
-        <Field htmlFor={`${id}-locationBn`} label="Location (Bangla)">
-          <input
-            id={`${id}-locationBn`}
-            required
-            value={values.locationBn}
-            onChange={(e) => set("locationBn", e.target.value)}
+            value={values.location}
+            onChange={(e) => set("location", e.target.value)}
             className={field}
           />
         </Field>
@@ -196,7 +181,23 @@ export function ProjectForm({
           />
         </Field>
 
-        <ImageUpload value={values.imageSrc} onChange={(url) => set("imageSrc", url)} folder="niirman/projects" label="Image" />
+        <ImageUpload
+          value={values.imageSrc}
+          onChange={(url) => set("imageSrc", url)}
+          onUploadingChange={setImageUploading}
+          folder="niirman/projects"
+          label="Image"
+        />
+
+        <Field htmlFor={`${id}-imageAlt`} label="Image description">
+          <input
+            id={`${id}-imageAlt`}
+            required
+            value={values.imageAlt}
+            onChange={(e) => set("imageAlt", e.target.value)}
+            className={field}
+          />
+        </Field>
 
         <div className="flex items-center pb-2.5">
           <label className="flex items-center gap-2 text-sm text-cream/85">
@@ -210,24 +211,10 @@ export function ProjectForm({
           </label>
         </div>
 
-        <Field htmlFor={`${id}-imageAltEn`} label="Image description (English)">
-          <input
-            id={`${id}-imageAltEn`}
-            required
-            value={values.imageAltEn}
-            onChange={(e) => set("imageAltEn", e.target.value)}
-            className={field}
-          />
-        </Field>
-        <Field htmlFor={`${id}-imageAltBn`} label="Image description (Bangla)">
-          <input
-            id={`${id}-imageAltBn`}
-            required
-            value={values.imageAltBn}
-            onChange={(e) => set("imageAltBn", e.target.value)}
-            className={field}
-          />
-        </Field>
+        <div className="sm:col-span-2">
+          <span className={label}>Description</span>
+          <RichTextEditor value={values.description} onChange={(html) => set("description", html)} />
+        </div>
       </div>
 
       {error && (
@@ -246,10 +233,10 @@ export function ProjectForm({
         </button>
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || imageUploading}
           className="flex min-h-11 items-center rounded-full bg-amber px-5 text-sm font-semibold text-ink hover:bg-amber/90 disabled:opacity-60"
         >
-          {submitting ? "Saving…" : "Save"}
+          {submitting ? "Saving…" : imageUploading ? "Uploading image…" : "Save"}
         </button>
       </div>
     </form>

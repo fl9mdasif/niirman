@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { imageSchema, localizedTextSchema } from "./common";
+import { imageSchema } from "./common";
 
 export const projectStatuses = ["completed", "ongoing", "upcoming"] as const;
 export const projectStatusSchema = z.enum(projectStatuses);
@@ -13,8 +13,8 @@ export type ProjectType = z.infer<typeof projectTypeSchema>;
 export const projectSchema = z.object({
   id: z.string().min(1),
   slug: z.string().min(1),
-  name: localizedTextSchema,
-  location: localizedTextSchema,
+  name: z.string().min(1),
+  location: z.string().min(1),
   status: projectStatusSchema,
   type: projectTypeSchema,
   /** Land size in katha. */
@@ -22,5 +22,9 @@ export const projectSchema = z.object({
   floors: z.number().int().positive().nullable(),
   image: imageSchema,
   featured: z.boolean(),
+  /** Rich-text (HTML) write-up, for the homepage card and the project's own page. */
+  description: z.string().min(1),
+  /** Extra photos beyond `image`, for the project's own page. */
+  gallery: z.array(imageSchema).default([]),
 });
 export type Project = z.infer<typeof projectSchema>;

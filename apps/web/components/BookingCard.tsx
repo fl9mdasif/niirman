@@ -5,8 +5,8 @@ import { bdPhoneSchema } from "@niirman/shared";
 import { useCalBooking } from "@/lib/use-cal-booking";
 
 const field =
-  "min-h-14 w-full rounded-xl border border-cream/20 bg-cream/5 px-3.5 pt-6 pb-1.5 text-base text-cream [color-scheme:dark] focus:border-amber";
-const label = "pointer-events-none absolute top-2 left-3.5 text-xs tracking-wider text-cream/70 uppercase";
+  "min-h-12 w-full rounded-xl border border-cream/20 bg-cream/5 px-3.5 text-base text-cream placeholder:text-cream/50 [color-scheme:dark] focus:border-amber";
+const label = "sr-only";
 
 const projects = [
   "A new home",
@@ -52,6 +52,7 @@ export function BookingCard() {
             id={`${id}-name`}
             required
             autoComplete="name"
+            placeholder="Your name"
             value={name}
             className={field}
             onChange={(e) => {
@@ -68,6 +69,7 @@ export function BookingCard() {
             inputMode="tel"
             required
             autoComplete="tel"
+            placeholder="Phone number"
             value={phone}
             className={field}
             onChange={(e) => {

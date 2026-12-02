@@ -1,27 +1,24 @@
+import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { company } from "@/content/company";
 import { services } from "@/content/services";
-import { pick } from "@/lib/localized";
 
 const heading = "font-display text-sm tracking-widest text-cream uppercase";
 const link = "font-body flex min-h-11 items-center text-sm text-cream/70 transition-colors hover:text-cream";
 
-/** Site footer: about, links, contact and the language switch (agent.md §6.11). */
+// Pages get a real href; sections that only live on the homepage get "/#id" (a same-document
+// scroll when already home, a normal navigation followed by the browser's own hash scroll otherwise).
+const quickLinks = [
+  { href: "/products", label: "Market" },
+  { href: "/#services", label: "Services" },
+  { href: "/projects", label: "Projects" },
+  { href: "/#process", label: "Process" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+];
+
+/** Site footer: about, links and contact (agent.md §6.11). */
 export function Footer() {
-  const t = useTranslations("Footer");
-  const nav = useTranslations("Nav");
-  const locale = useLocale();
-
-  const quickLinks = [
-    { id: "market", label: nav("market") },
-    { id: "services", label: nav("services") },
-    { id: "projects", label: nav("projects") },
-    { id: "process", label: nav("process") },
-    { id: "contact", label: nav("contact") },
-  ];
-
   return (
     <footer className="border-t border-cream/10 bg-shade">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-2 md:px-9 lg:grid-cols-4">
@@ -34,46 +31,46 @@ export function Footer() {
             </svg>
             Niirman
           </p>
-          <p className="font-body max-w-xs text-sm text-cream/70">{t("about")}</p>
+          <p className="font-body max-w-xs text-sm text-cream/70">Design, construction and building materials, from Chuadanga.</p>
         </div>
 
-        <nav aria-label={t("quickLinks")}>
-          <h2 className={heading}>{t("quickLinks")}</h2>
+        <nav aria-label="Quick links">
+          <h2 className={heading}>Quick links</h2>
           <ul className="mt-3">
             {quickLinks.map((item) => (
-              <li key={item.id}>
-                <a href={`#${item.id}`} className={link}>
+              <li key={item.href}>
+                <Link href={item.href} className={link}>
                   {item.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
         </nav>
 
-        <nav aria-label={t("services")}>
-          <h2 className={heading}>{t("services")}</h2>
+        <nav aria-label="Services">
+          <h2 className={heading}>Services</h2>
           <ul className="mt-3">
             {services.map((service) => (
               <li key={service.slug}>
-                <a href={`#${service.slug}`} className={link}>
-                  {pick(service.name, locale)}
-                </a>
+                <Link href={`/#${service.slug}`} className={link}>
+                  {service.name}
+                </Link>
               </li>
             ))}
           </ul>
         </nav>
 
         <div>
-          <h2 className={heading}>{t("contact")}</h2>
+          <h2 className={heading}>Contact</h2>
           <ul className="mt-3 space-y-1">
             <li className="font-body flex gap-2.5 py-1.5 text-sm text-cream/70">
               <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber" strokeWidth={1.5} />
-              {pick(company.address, locale)}
+              {company.address}
             </li>
             <li>
               <a href={`tel:${company.phone}`} className={`${link} gap-2.5`}>
                 <Phone aria-hidden="true" className="size-4 shrink-0 text-amber" strokeWidth={1.5} />
-                {pick(company.phoneDisplay, locale)}
+                {company.phoneDisplay}
               </a>
             </li>
             <li>
@@ -99,14 +96,10 @@ export function Footer() {
 
       <div className="border-t border-cream/10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 md:px-9">
-          <p className="font-body text-sm text-cream/60">{t("rights", { year: 2026 })}</p>
-          <div className="flex items-center gap-3">
-            <span className="font-body text-sm text-cream/60">{t("language")}</span>
-            <LanguageSwitch />
-          </div>
+          <p className="font-body text-sm text-cream/60">© 2026 Niirman. All rights reserved.</p>
         </div>
         {/* cream/55 keeps this above 4.5:1 on the footer's darker background. */}
-        <p className="font-body px-5 pb-5 text-xs text-cream/55 md:px-9">{t("placeholderNote")}</p>
+        <p className="font-body px-5 pb-5 text-xs text-cream/55 md:px-9">Address and phone are placeholders until confirmed.</p>
       </div>
     </footer>
   );

@@ -1,15 +1,5 @@
 import { z } from "zod";
 
-export const locales = ["en", "bn"] as const;
-export type Locale = (typeof locales)[number];
-
-/** Text shown to users, in both site languages. */
-export const localizedTextSchema = z.object({
-  en: z.string().min(1),
-  bn: z.string().min(1),
-});
-export type LocalizedText = z.infer<typeof localizedTextSchema>;
-
 /** Bangladesh mobile number: 01[3-9] plus 8 digits, optionally prefixed with +88 or 88. */
 export const bdPhoneSchema = z
   .string()
@@ -19,6 +9,13 @@ export const bdPhoneSchema = z
 
 export const imageSchema = z.object({
   src: z.string().min(1),
-  alt: localizedTextSchema,
+  alt: z.string().min(1),
 });
 export type Image = z.infer<typeof imageSchema>;
+
+/** One row of a spec sheet, for example { label: "Grade", value: "500W TMT" }. */
+export const specItemSchema = z.object({
+  label: z.string().min(1),
+  value: z.string().min(1),
+});
+export type SpecItem = z.infer<typeof specItemSchema>;

@@ -1,26 +1,30 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { ImagePlus } from "lucide-react";
+import { ImagePlus, Trash2 } from "lucide-react";
 
 type SignResponse = { cloudName: string; apiKey: string; folder: string; timestamp: number; signature: string };
+
+const PLACEHOLDER = "/placeholder.svg";
 
 /**
  * Picks a file, uploads it straight to Cloudinary (signed by our own server, which never sends
  * CLOUDINARY_API_SECRET to the browser — see app/api/admin/cloudinary-sign), and fills `value`
- * with the returned URL. The plain URL field stays editable too, so an existing /placeholder.svg
- * entry, or a URL from elsewhere, still works without uploading anything.
+ * with the returned URL. Only a preview + upload/remove controls are shown — no raw URL text.
  */
 export function ImageUpload({
   value,
   onChange,
   folder,
   label,
+  onUploadingChange,
 }: {
   value: string;
   onChange: (url: string) => void;
   folder: "niirman/products" | "niirman/projects";
   label: string;
+  /** Lets the parent form block Save until the upload has actually finished. */
+  onUploadingChange?: (uploading: boolean) => void;
 }) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -29,6 +33,7 @@ export function ImageUpload({
 
   async function handleFile(file: File) {
     setUploading(true);
+    onUploadingChange?.(true);
     setError(null);
     try {
       const signResponse = await fetch(`/api/admin/cloudinary-sign?folder=${encodeURIComponent(folder)}`);
@@ -58,38 +63,31 @@ export function ImageUpload({
       setError(e instanceof Error ? e.message : "Upload failed");
     } finally {
       setUploading(false);
+      onUploadingChange?.(false);
     }
   }
 
   return (
     <div className="sm:col-span-2">
-      <label htmlFor={id} className="mb-1 block text-xs font-medium tracking-wide text-cream/70 uppercase">
+      <span id={id} className="mb-1 block text-xs font-medium tracking-wide text-cream/70 uppercase">
         {label}
-      </label>
+      </span>
       <div className="flex items-center gap-3">
-        {value && (
-          // eslint-disable-next-line @next/next/no-img-element -- admin-only preview, any external URL
-          <img
-            src={value}
-            alt=""
-            className="size-16 shrink-0 rounded-lg border border-cream/15 object-cover"
-            onError={(e) => (e.currentTarget.style.visibility = "hidden")}
-          />
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element -- admin-only preview, any external URL */}
+        <img
+          src={value || PLACEHOLDER}
+          alt=""
+          className="size-16 shrink-0 rounded-lg border border-cream/15 object-cover"
+          onError={(e) => (e.currentTarget.style.visibility = "hidden")}
+        />
         <div className="flex-1 space-y-2">
           <div className="flex gap-2">
-            <input
-              id={id}
-              value={value}
-              onChange={(e) => onChange(e.target.value)}
-              placeholder="/placeholder.svg or a URL"
-              className="min-h-11 w-full rounded-lg border border-cream/20 bg-cream/5 px-3 py-2 text-sm text-cream focus:border-amber"
-            />
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={uploading}
-              className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-cream/25 px-3 text-sm text-cream hover:border-amber/50 disabled:opacity-60"
+              aria-labelledby={id}
+              className="flex min-h-11 items-center gap-1.5 rounded-lg border border-cream/25 px-3 text-sm text-cream hover:border-amber/50 disabled:opacity-60"
             >
               <ImagePlus aria-hidden="true" className="size-4" strokeWidth={1.8} />
               {uploading ? "Uploading…" : "Upload"}
@@ -105,6 +103,17 @@ export function ImageUpload({
                 if (file) void handleFile(file);
               }}
             />
+            {value && value !== PLACEHOLDER && (
+              <button
+                type="button"
+                onClick={() => onChange(PLACEHOLDER)}
+                aria-label="Remove image"
+                className="flex min-h-11 items-center gap-1.5 rounded-lg border border-red-500/30 px-3 text-sm text-red-400 hover:bg-red-500/15 hover:text-red-300"
+              >
+                <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.8} />
+                Remove
+              </button>
+            )}
           </div>
           {error && (
             <p role="alert" className="text-xs text-amber">

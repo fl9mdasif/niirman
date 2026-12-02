@@ -13,7 +13,7 @@ describe("mock data", () => {
   });
 
   it("is clearly marked as placeholder", () => {
-    for (const item of [...mockProducts, ...mockProjects]) expect(item.name.en).toMatch(/^Placeholder/);
+    for (const item of [...mockProducts, ...mockProjects]) expect(item.name).toMatch(/^Placeholder/);
   });
 });
 

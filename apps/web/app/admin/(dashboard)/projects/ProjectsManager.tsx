@@ -1,9 +1,18 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import Image from "next/image";
+import { Pencil, Plus, Star, Trash2 } from "lucide-react";
 import type { Project } from "@niirman/shared";
-import { blankProject, formToPayload, projectToForm, ProjectForm, type ProjectFormValues } from "./ProjectForm";
+import {
+  blankProject,
+  formToPayload,
+  projectPayloadFromProject,
+  projectToForm,
+  ProjectForm,
+  type ProjectFormValues,
+} from "./ProjectForm";
+import { ToastHost, useToast } from "../Toast";
 
 type Mode = { kind: "create" } | { kind: "edit"; project: Project };
 
@@ -18,7 +27,9 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [togglingFeatured, setTogglingFeatured] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const { toasts, notify, dismiss } = useToast();
 
   function openCreate() {
     setFormError(null);
@@ -44,34 +55,63 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
         body: JSON.stringify(payload),
       });
       if (!response.ok) {
-        setFormError(await parseError(response));
+        const message = await parseError(response);
+        setFormError(message);
+        notify("error", `Could not save the project. ${message}`);
         return;
       }
       const saved: Project = await response.json();
       setProjects((list) => (editing ? list.map((p) => (p.id === saved.id ? saved : p)) : [saved, ...list]));
       dialog.current?.close();
       setMode(null);
+      notify("success", editing ? `"${saved.name}" was updated.` : `"${saved.name}" was added.`);
     } catch {
       setFormError("Could not reach the server");
+      notify("error", "Could not reach the server. Check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
   }
 
   async function handleDelete(project: Project) {
-    if (!confirm(`Delete "${project.name.en}"? This can't be undone.`)) return;
+    if (!confirm(`Delete "${project.name}"? This can't be undone.`)) return;
     setDeleting(project.id);
     try {
       const response = await fetch(`/api/admin/projects/${project.id}`, { method: "DELETE" });
       if (response.ok || response.status === 404) {
         setProjects((list) => list.filter((p) => p.id !== project.id));
+        notify("success", `"${project.name}" was deleted.`);
       } else {
-        alert(await parseError(response));
+        notify("error", `Could not delete the project. ${await parseError(response)}`);
       }
     } catch {
-      alert("Could not reach the server");
+      notify("error", "Could not reach the server. Check your connection and try again.");
     } finally {
       setDeleting(null);
+    }
+  }
+
+  async function toggleFeatured(project: Project) {
+    const nextFeatured = !project.featured;
+    setTogglingFeatured(project.id);
+    setProjects((list) => list.map((p) => (p.id === project.id ? { ...p, featured: nextFeatured } : p)));
+    try {
+      const response = await fetch(`/api/admin/projects/${project.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...projectPayloadFromProject(project), featured: nextFeatured }),
+      });
+      if (!response.ok) {
+        setProjects((list) => list.map((p) => (p.id === project.id ? project : p)));
+        notify("error", `Could not update featured status. ${await parseError(response)}`);
+      } else {
+        notify("success", nextFeatured ? `"${project.name}" is now featured.` : `"${project.name}" is no longer featured.`);
+      }
+    } catch {
+      setProjects((list) => list.map((p) => (p.id === project.id ? project : p)));
+      notify("error", "Could not reach the server. Check your connection and try again.");
+    } finally {
+      setTogglingFeatured(null);
     }
   }
 
@@ -95,11 +135,16 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-cream/10 text-xs text-cream/60 uppercase">
+                <th className="px-4 py-3 font-medium">
+                  <span className="sr-only">Image</span>
+                </th>
                 <th className="px-4 py-3 font-medium">Name</th>
                 <th className="px-4 py-3 font-medium">Location</th>
                 <th className="px-4 py-3 font-medium">Status</th>
                 <th className="px-4 py-3 font-medium">Type</th>
-                <th className="px-4 py-3 font-medium">Featured</th>
+                <th className="px-4 py-3 font-medium">
+                  <span className="sr-only">Featured</span>
+                </th>
                 <th className="px-4 py-3 font-medium">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -108,17 +153,40 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
             <tbody>
               {projects.map((project) => (
                 <tr key={project.id} className="border-b border-cream/5 last:border-0 odd:bg-cream/[0.02]">
-                  <td className="px-4 py-3 font-medium text-cream">{project.name.en}</td>
-                  <td className="px-4 py-3 text-cream/80">{project.location.en}</td>
+                  <td className="px-4 py-3">
+                    <Image
+                      src={project.image.src}
+                      alt=""
+                      width={40}
+                      height={40}
+                      unoptimized={project.image.src.endsWith(".svg")}
+                      className="size-10 rounded-lg border border-cream/15 object-cover"
+                    />
+                  </td>
+                  <td className="px-4 py-3 font-medium text-cream">{project.name}</td>
+                  <td className="px-4 py-3 text-cream/80">{project.location}</td>
                   <td className="px-4 py-3 text-cream/80">{project.status}</td>
                   <td className="px-4 py-3 text-cream/80">{project.type}</td>
-                  <td className="px-4 py-3 text-cream/80">{project.featured ? "Yes" : "—"}</td>
+                  <td className="px-4 py-3">
+                    <button
+                      type="button"
+                      onClick={() => toggleFeatured(project)}
+                      disabled={togglingFeatured === project.id}
+                      aria-pressed={project.featured}
+                      aria-label={project.featured ? `Unfeature ${project.name}` : `Feature ${project.name}`}
+                      className={`grid size-9 place-items-center rounded-lg hover:bg-amber/15 disabled:opacity-50 ${
+                        project.featured ? "text-amber" : "text-cream/40 hover:text-amber"
+                      }`}
+                    >
+                      <Star aria-hidden="true" className="size-4" strokeWidth={1.8} fill={project.featured ? "currentColor" : "none"} />
+                    </button>
+                  </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1.5">
                       <button
                         type="button"
                         onClick={() => openEdit(project)}
-                        aria-label={`Edit ${project.name.en}`}
+                        aria-label={`Edit ${project.name}`}
                         className="grid size-9 place-items-center rounded-lg text-cream/70 hover:bg-cream/10 hover:text-cream"
                       >
                         <Pencil aria-hidden="true" className="size-4" strokeWidth={1.8} />
@@ -127,7 +195,7 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
                         type="button"
                         onClick={() => handleDelete(project)}
                         disabled={deleting === project.id}
-                        aria-label={`Delete ${project.name.en}`}
+                        aria-label={`Delete ${project.name}`}
                         className="grid size-9 place-items-center rounded-lg text-cream/70 hover:bg-amber/15 hover:text-amber disabled:opacity-50"
                       >
                         <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.8} />
@@ -162,6 +230,8 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
           )}
         </div>
       </dialog>
+
+      <ToastHost toasts={toasts} onDismiss={dismiss} />
     </div>
   );
 }

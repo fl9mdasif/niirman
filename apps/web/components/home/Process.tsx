@@ -1,8 +1,7 @@
 import { ClipboardList, Hammer, PencilRuler, SearchCheck } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { steps, type Step } from "@/content/process";
-import { formatNumber, pick } from "@/lib/localized";
+import { formatNumber } from "@/lib/localized";
 import { Reveal } from "./Reveal";
 
 const icons: Record<Step["icon"], typeof Hammer> = {
@@ -14,14 +13,15 @@ const icons: Record<Step["icon"], typeof Hammer> = {
 
 /** Design → Plan → Build → Supervise, joined by a thin line on desktop (agent.md §6.6). */
 export function Process() {
-  const t = useTranslations("Process");
-  const locale = useLocale();
-
   return (
     <section id="process" aria-labelledby="process-title" className="scroll-mt-20 py-16 md:py-24">
       <div className="mx-auto max-w-7xl px-5 md:px-9">
         <Reveal>
-          <SectionHeading id="process-title" title={t("title")} subtitle={t("subtitle")} />
+          <SectionHeading
+            id="process-title"
+            title="Our Process"
+            subtitle="From the first sketch to the last cast, with you at every step"
+          />
         </Reveal>
 
         <Reveal mode="stagger" as="ol" className="relative mt-12 grid gap-8 md:grid-cols-4 md:gap-6">
@@ -38,11 +38,9 @@ export function Process() {
                   <Icon aria-hidden="true" className="size-5 text-amber" strokeWidth={1.5} />
                 </span>
                 <div>
-                  <p className="font-body text-xs tracking-widest text-amber/80 uppercase">
-                    {formatNumber(index + 1, locale)}
-                  </p>
-                  <h3 className="font-display mt-1 text-xl text-cream">{pick(step.title, locale)}</h3>
-                  <p className="font-body mt-1.5 text-sm text-cream/75">{pick(step.body, locale)}</p>
+                  <p className="font-body text-xs tracking-widest text-amber/80 uppercase">{formatNumber(index + 1)}</p>
+                  <h3 className="font-display mt-1 text-xl text-cream">{step.title}</h3>
+                  <p className="font-body mt-1.5 text-sm text-cream/75">{step.body}</p>
                 </div>
               </li>
             );

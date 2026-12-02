@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
+import { ToastHost, useToast } from "../Toast";
 
 export type OrderLead = {
   id: string;
@@ -26,6 +27,7 @@ async function parseError(response: Response) {
 export function LeadsTable({ initialLeads }: { initialLeads: OrderLead[] }) {
   const [leads, setLeads] = useState(initialLeads);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const { toasts, notify, dismiss } = useToast();
 
   async function handleDelete(lead: OrderLead) {
     if (!confirm(`Delete the order request from "${lead.fullName}"? This can't be undone.`)) return;
@@ -34,21 +36,30 @@ export function LeadsTable({ initialLeads }: { initialLeads: OrderLead[] }) {
       const response = await fetch(`/api/admin/leads/${lead.id}`, { method: "DELETE" });
       if (response.ok || response.status === 404) {
         setLeads((list) => list.filter((l) => l.id !== lead.id));
+        notify("success", `The order request from "${lead.fullName}" was deleted.`);
       } else {
-        alert(await parseError(response));
+        notify("error", `Could not delete the order request. ${await parseError(response)}`);
       }
     } catch {
-      alert("Could not reach the server");
+      notify("error", "Could not reach the server. Check your connection and try again.");
     } finally {
       setDeleting(null);
     }
   }
 
+  const toastHost = <ToastHost toasts={toasts} onDismiss={dismiss} />;
+
   if (leads.length === 0) {
-    return <p className="mt-10 text-center text-sm text-cream/60">No order requests yet.</p>;
+    return (
+      <>
+        <p className="mt-10 text-center text-sm text-cream/60">No order requests yet.</p>
+        {toastHost}
+      </>
+    );
   }
 
   return (
+    <>
     <div className="mt-6 overflow-x-auto rounded-2xl border border-cream/10">
       <table className="w-full text-left text-sm">
         <thead>
@@ -97,5 +108,7 @@ export function LeadsTable({ initialLeads }: { initialLeads: OrderLead[] }) {
         </tbody>
       </table>
     </div>
+    {toastHost}
+    </>
   );
 }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { imageSchema, localizedTextSchema } from "./common";
+import { imageSchema, specItemSchema } from "./common";
 
 export const productCategories = ["cement", "rod", "bricks", "tiles", "sand-aggregate", "others"] as const;
 export const productCategorySchema = z.enum(productCategories);
@@ -14,18 +14,22 @@ export const productSchema = z.object({
   id: z.string().min(1),
   slug: z.string().min(1),
   category: productCategorySchema,
-  name: localizedTextSchema,
+  name: z.string().min(1),
   brand: z.string().min(1),
-  /** Grade or spec line, for example "500W TMT Rod, 10mm". */
-  spec: localizedTextSchema,
   /** Price in BDT per unit. null shows "Price on request". */
   price: z.number().positive().nullable(),
   /** Selling unit, for example "bag", "ton", "piece", "cft". */
-  unit: localizedTextSchema,
+  unit: z.string().min(1),
   minOrder: z.number().positive(),
-  deliveryArea: localizedTextSchema,
+  deliveryArea: z.string().min(1),
   badge: productBadgeSchema.nullable(),
   image: imageSchema,
   featured: z.boolean(),
+  /** Rich-text (HTML) write-up, for the market card and the product's own page. */
+  description: z.string().min(1),
+  /** Extra photos beyond `image`, for the product's own page. */
+  gallery: z.array(imageSchema).default([]),
+  /** A simple spec sheet for the product's own page, e.g. grade, strength, origin. */
+  specs: z.array(specItemSchema).default([]),
 });
 export type Product = z.infer<typeof productSchema>;
