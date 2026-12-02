@@ -1,7 +1,14 @@
 import { Router } from "express";
 import { Prisma } from "@prisma/client";
 import { requireAdminSecret } from "../admin-auth";
-import { productInputSchema, projectInputSchema, toDbEnum, type ProductInput, type ProjectInput } from "../admin-input";
+import {
+  imageAspectToDb,
+  productInputSchema,
+  projectInputSchema,
+  toDbEnum,
+  type ProductInput,
+  type ProjectInput,
+} from "../admin-input";
 import { db } from "../db";
 import { toProduct, toProject } from "../data/map";
 
@@ -41,6 +48,7 @@ const toProjectRow = (input: ProjectInput) => ({
   floors: input.floors,
   imageSrc: input.imageSrc,
   imageAlt: input.imageAlt,
+  imageAspect: imageAspectToDb[input.imageAspect] as never,
   featured: input.featured,
 });
 

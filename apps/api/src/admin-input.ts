@@ -32,9 +32,13 @@ export const projectInputSchema = z.object({
   floors: z.number().int().positive().nullable(),
   imageSrc: z.string().trim().min(1),
   imageAlt: z.string().trim().min(1),
+  imageAspect: z.enum(["16:9", "9:16"]),
   featured: z.boolean(),
 });
 export type ProjectInput = z.infer<typeof projectInputSchema>;
 
 /** The hyphenated strings @niirman/shared uses (e.g. "sand-aggregate") vs the DB enum's underscores. */
 export const toDbEnum = (value: string) => value.replace(/-/g, "_");
+
+/** "16:9" / "9:16" (the shared schema's values) vs the DB enum's identifiers. */
+export const imageAspectToDb = { "16:9": "landscape", "9:16": "portrait" } as const;

@@ -38,6 +38,7 @@ const sampleProjects: Project[] = [
     featured: true,
     description: "Sample description",
     gallery: [],
+    imageAspect: "16:9",
   },
 ];
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { company } from "@/content/company";
 import { services } from "@/content/services";
 
@@ -62,26 +62,44 @@ export function Footer() {
 
         <div>
           <h2 className={heading}>Contact</h2>
-          <ul className="mt-3 space-y-1">
-            <li className="font-body flex gap-2.5 py-1.5 text-sm text-cream/70">
-              <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber" strokeWidth={1.5} />
-              {company.address}
-            </li>
-            <li>
-              <a href={`tel:${company.phone}`} className={`${link} gap-2.5`}>
-                <Phone aria-hidden="true" className="size-4 shrink-0 text-amber" strokeWidth={1.5} />
+          <ul className="mt-3 space-y-3">
+            {company.offices.map((office) => (
+              <li key={office.label} className="font-body flex gap-2.5 text-sm text-cream/70">
+                <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber" strokeWidth={1.5} />
+                <span>
+                  <span className="block text-xs tracking-wide text-cream/55 uppercase">{office.label}</span>
+                  {office.address}
+                </span>
+              </li>
+            ))}
+            {/* Plain rows, same shape as the office rows above — the min-h-11 "link" style padded
+                these two out to 44px and made the gaps around them look uneven. */}
+            <li className="font-body flex items-center gap-2.5 text-sm text-cream/70">
+              <Phone aria-hidden="true" className="size-4 shrink-0 text-amber" strokeWidth={1.5} />
+              <a href={`tel:${company.phone}`} className="transition-colors hover:text-cream">
                 {company.phoneDisplay}
               </a>
             </li>
-            <li>
-              <a href={`mailto:${company.email}`} className={`${link} gap-2.5`}>
-                <Mail aria-hidden="true" className="size-4 shrink-0 text-amber" strokeWidth={1.5} />
+            <li className="font-body flex items-center gap-2.5 text-sm text-cream/70">
+              <Mail aria-hidden="true" className="size-4 shrink-0 text-amber" strokeWidth={1.5} />
+              <a href={`mailto:${company.email}`} className="transition-colors hover:text-cream">
                 {company.email}
               </a>
             </li>
+            <li className="font-body flex gap-2.5 text-sm text-cream/70">
+              <Clock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber" strokeWidth={1.5} />
+              <span>
+                <span className="block text-xs tracking-wide text-cream/55 uppercase">Office hours</span>
+                {company.officeHours.map((row) => (
+                  <span key={row.days} className="block">
+                    {row.days}: {row.hours}
+                  </span>
+                ))}
+              </span>
+            </li>
           </ul>
           {company.social.length > 0 && (
-            <ul className="mt-3 flex gap-4">
+            <ul className="mt-1 flex gap-4">
               {company.social.map((item) => (
                 <li key={item.href}>
                   <a href={item.href} className={link}>
@@ -98,8 +116,6 @@ export function Footer() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 md:px-9">
           <p className="font-body text-sm text-cream/60">© 2026 Niirman. All rights reserved.</p>
         </div>
-        {/* cream/55 keeps this above 4.5:1 on the footer's darker background. */}
-        <p className="font-body px-5 pb-5 text-xs text-cream/55 md:px-9">Address and phone are placeholders until confirmed.</p>
       </div>
     </footer>
   );

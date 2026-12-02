@@ -8,8 +8,8 @@ export type Stat = {
 
 // PLACEHOLDER FIGURES. Replace with the client's real numbers before launch (agent.md §6.7).
 export const stats: Stat[] = [
-  { slug: "projects", value: 100, suffix: "+", label: "Projects Completed" },
-  { slug: "years", value: 10, suffix: "+", label: "Years Experience" },
-  { slug: "clients", value: 200, suffix: "+", label: "Happy Clients" },
-  { slug: "districts", value: 5, suffix: "+", label: "Districts Served" },
+  { slug: "projects", value: 3100, suffix: "+", label: "Projects Completed" },
+  { slug: "years", value: 12, suffix: "+", label: "Years Experience" },
+  { slug: "clients", value: 280, suffix: "+", label: "Happy Clients" },
+  { slug: "districts", value: 22, suffix: "+", label: "Districts Served" },
 ];

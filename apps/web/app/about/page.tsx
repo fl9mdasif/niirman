@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Clock } from "lucide-react";
 import { Header } from "@/components/Header";
 import { PageHeader } from "@/components/PageHeader";
 import { ConsultationBand } from "@/components/home/ConsultationBand";
@@ -7,6 +8,7 @@ import { Process } from "@/components/home/Process";
 import { Stats } from "@/components/home/Stats";
 import { Testimonials } from "@/components/home/Testimonials";
 import { TrustStrip } from "@/components/home/TrustStrip";
+import { company } from "@/content/company";
 
 export const metadata: Metadata = {
   title: "About Niirman | Design, construction and building materials",
@@ -54,6 +56,19 @@ export default function AboutPage() {
           <p className="font-body mt-4 text-cream/80">
             From the first sketch to the day the keys are handed over, one team stays responsible for the plan, the
             site and the materials that go into it.
+          </p>
+
+          <p className="font-body mt-6 flex items-start gap-2.5 text-sm text-cream/75">
+            <Clock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber" strokeWidth={1.5} />
+            <span>
+              <span className="mr-1.5 font-medium text-cream">Office hours:</span>
+              {company.officeHours.map((item, i) => (
+                <span key={item.days}>
+                  {i > 0 && " · "}
+                  {item.days}: {item.hours}
+                </span>
+              ))}
+            </span>
           </p>
         </section>
 

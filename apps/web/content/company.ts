@@ -1,9 +1,15 @@
-// PLACEHOLDER CONTACT DETAILS. Confirm every value with the client before launch.
 export const company = {
-  phone: "+8801700000000",
-  phoneDisplay: "+880 17 0000 0000",
+  phone: "+8801718072117",
+  phoneDisplay: "+880 1718-072117",
   email: "hello@niirman.com",
-  address: "Chuadanga, Bangladesh (full address to be confirmed)",
+  offices: [
+    { label: "Main Office", address: "Road 20, House 57, Rupnagar R/A, Mirpur, Dhaka 1216, Bangladesh" },
+    { label: "Branch Office", address: "Alifuddin Road, Alamdanga, Chuadanga, Bangladesh" },
+  ],
+  officeHours: [
+    { days: "Saturday – Thursday", hours: "8AM – 9PM" },
+    { days: "Friday", hours: "3PM – 9PM" },
+  ],
   /** Left empty until the client supplies their profiles; the footer then hides the row. */
   social: [] as { label: string; href: string }[],
 };

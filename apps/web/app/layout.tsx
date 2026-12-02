@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Playfair_Display } from "next/font/google";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -42,7 +43,10 @@ export const viewport: Viewport = { themeColor: "#0f1c1f" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${hanken.variable} ${playfair.variable} antialiased`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <WhatsAppButton />
+      </body>
     </html>
   );
 }

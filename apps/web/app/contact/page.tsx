@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { ConsultationCard } from "@/components/ConsultationCard";
 import { ContactForm } from "@/components/ContactForm";
 import { Header } from "@/components/Header";
@@ -30,13 +30,15 @@ export default function ContactPage() {
             <div className="rounded-3xl border border-cream/10 bg-glass p-6 sm:p-8">
               <h2 className="font-display text-xl text-cream">Reach us directly</h2>
               <ul className="mt-5 space-y-4">
-                <li className={row}>
-                  <MapPin aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-amber" strokeWidth={1.5} />
-                  <span>
-                    <span className={rowLabel}>Address</span>
-                    {company.address}
-                  </span>
-                </li>
+                {company.offices.map((office) => (
+                  <li key={office.label} className={row}>
+                    <MapPin aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-amber" strokeWidth={1.5} />
+                    <span>
+                      <span className={rowLabel}>{office.label}</span>
+                      {office.address}
+                    </span>
+                  </li>
+                ))}
                 <li className={row}>
                   <Phone aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-amber" strokeWidth={1.5} />
                   <span>
@@ -56,10 +58,14 @@ export default function ContactPage() {
                   </span>
                 </li>
                 <li className={row}>
-                  <span className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                  <Clock aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-amber" strokeWidth={1.5} />
                   <span>
                     <span className={rowLabel}>Office hours</span>
-                    To be confirmed
+                    {company.officeHours.map((item) => (
+                      <span key={item.days} className="block">
+                        {item.days}: {item.hours}
+                      </span>
+                    ))}
                   </span>
                 </li>
               </ul>

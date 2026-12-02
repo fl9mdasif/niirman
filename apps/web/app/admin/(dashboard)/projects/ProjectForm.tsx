@@ -16,6 +16,8 @@ export type ProjectFormValues = {
   floors: string; // empty = null
   imageSrc: string;
   imageAlt: string;
+  /** How imageSrc is cropped, chosen here at upload time; picks the detail page's layout. */
+  imageAspect: "16:9" | "9:16";
   featured: boolean;
 };
 
@@ -30,6 +32,7 @@ export const blankProject: ProjectFormValues = {
   floors: "",
   imageSrc: "/placeholder.svg",
   imageAlt: "",
+  imageAspect: "16:9",
   featured: false,
 };
 
@@ -45,6 +48,7 @@ export function projectToForm(project: Project): ProjectFormValues {
     floors: project.floors === null ? "" : String(project.floors),
     imageSrc: project.image.src,
     imageAlt: project.image.alt,
+    imageAspect: project.imageAspect,
     featured: project.featured,
   };
 }
@@ -62,6 +66,7 @@ export function formToPayload(values: ProjectFormValues) {
     floors: values.floors.trim() === "" ? null : Number(values.floors),
     imageSrc: values.imageSrc.trim(),
     imageAlt: values.imageAlt.trim(),
+    imageAspect: values.imageAspect,
     featured: values.featured,
   };
 }
@@ -197,6 +202,22 @@ export function ProjectForm({
             onChange={(e) => set("imageAlt", e.target.value)}
             className={field}
           />
+        </Field>
+
+        <Field htmlFor={`${id}-imageAspect`} label="Image shape">
+          <select
+            id={`${id}-imageAspect`}
+            value={values.imageAspect}
+            onChange={(e) => set("imageAspect", e.target.value as "16:9" | "9:16")}
+            className={field}
+          >
+            <option value="16:9" className="bg-ink">
+              Landscape (16:9) — wide banner
+            </option>
+            <option value="9:16" className="bg-ink">
+              Portrait (9:16) — tall, two-column page
+            </option>
+          </select>
         </Field>
 
         <div className="flex items-center pb-2.5">

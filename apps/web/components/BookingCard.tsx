@@ -40,7 +40,9 @@ export function BookingCard() {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-3xl border border-cream/10 bg-glass p-5 text-left">
+    // 15 points more transparent than the shared --color-glass token (0.78 → 0.63),
+    // only for this card — the hero's own look, not the site-wide glass style.
+    <form onSubmit={submit} className="rounded-3xl border border-cream/10 bg-[rgb(20_34_38/0.63)] p-5 text-left">
       <p className="text-lg leading-snug">
         <span className="font-semibold">Tell us what you want to build,</span>{" "}
         <span className="text-cream/75">and we will sit down with you.</span>

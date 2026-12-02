@@ -5,6 +5,7 @@ import { imageSchema, specItemSchema, type Product, type Project } from "@niirma
 // Prisma returns enum identifiers; the website expects the hyphenated strings.
 const category = { cement: "cement", rod: "rod", bricks: "bricks", tiles: "tiles", sand_aggregate: "sand-aggregate", others: "others" } as const;
 const badge = { featured: "featured", in_stock: "in-stock", limited: "limited" } as const;
+const imageAspect = { landscape: "16:9", portrait: "9:16" } as const;
 
 const galleryJsonSchema = z.array(z.object({ src: z.string().min(1), alt: z.string().min(1) }));
 const specsJsonSchema = z.array(z.object({ label: z.string().min(1), value: z.string().min(1) }));
@@ -58,5 +59,6 @@ export function toProject(row: DbProject): Project {
     featured: row.featured,
     description: row.description,
     gallery: parseGallery(row.galleryJson),
+    imageAspect: imageAspect[row.imageAspect],
   };
 }

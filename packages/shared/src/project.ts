@@ -26,5 +26,7 @@ export const projectSchema = z.object({
   description: z.string().min(1),
   /** Extra photos beyond `image`, for the project's own page. */
   gallery: z.array(imageSchema).default([]),
+  /** How `image` is cropped, chosen at upload time. Picks the detail page's layout. */
+  imageAspect: z.enum(["16:9", "9:16"]).default("16:9"),
 });
 export type Project = z.infer<typeof projectSchema>;

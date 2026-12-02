@@ -41,6 +41,12 @@ enum ProjectType {
   interior
 }
 
+/// How a project's main image is cropped, chosen at upload time; picks the detail page's layout.
+enum ProjectImageAspect {
+  landscape @map("16:9")
+  portrait  @map("9:16")
+}
+
 model Product {
   id            String          @id @default(cuid())
   slug          String          @unique
@@ -85,6 +91,8 @@ model Project {
   description String
   /// Extra photos beyond imageSrc, as [{ src, alt }].
   galleryJson Json          @default("[]")
+  /// How imageSrc is cropped, chosen at upload time; picks the detail page's layout.
+  imageAspect ProjectImageAspect @default(landscape)
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 }
