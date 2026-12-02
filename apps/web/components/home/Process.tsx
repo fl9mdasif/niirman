@@ -38,8 +38,10 @@ export function Process() {
                   <Icon aria-hidden="true" className="size-5 text-amber" strokeWidth={1.5} />
                 </span>
                 <div>
-                  <p className="font-body text-xs tracking-widest text-amber/80 uppercase">{formatNumber(index + 1)}</p>
-                  <h3 className="font-display mt-1 text-xl text-cream">{step.title}</h3>
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-body text-xs tracking-widest text-amber/80 uppercase">{formatNumber(index + 1)}</span>
+                    <h3 className="font-display text-xl text-cream">{step.title}</h3>
+                  </div>
                   <p className="font-body mt-1.5 text-sm text-cream/75">{step.body}</p>
                 </div>
               </li>

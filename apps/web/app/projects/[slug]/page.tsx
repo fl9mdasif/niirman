@@ -38,10 +38,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 /** Status badge + location/size/type facts + the rich-text write-up. Shared by both layouts below. */
-function ProjectFacts({ project }: { project: Project }) {
+function ProjectFacts({ project, heading }: { project: Project; heading: boolean }) {
   return (
     <>
-      <span className="inline-block rounded-full bg-glass px-3 py-1 text-xs font-semibold text-amber">
+      {/* Only the 9:16 layout needs this: PageHeader's own <h1> covers the 16:9 case. */}
+      {heading && (
+        <h1 className="font-display text-3xl leading-tight text-balance text-cream sm:text-4xl">{project.name}</h1>
+      )}
+
+      <span className="mt-4 inline-block rounded-full bg-glass px-3 py-1 text-xs font-semibold text-amber">
         {statusLabels[project.status]}
       </span>
 
@@ -79,11 +84,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const project = await getProjectBySlug(slug);
   if (!project) notFound();
 
+  const tall = project.imageAspect === "9:16";
+
   return (
     <>
       <Header />
       <main>
-        <PageHeader crumb={project.name} title={project.name} />
+        {/* 16:9 keeps the usual big page title; 9:16 shows the name inside the column instead. */}
+        <PageHeader crumb={project.name} title={project.name} hideTitle={tall} />
 
         <div className="mx-auto max-w-5xl px-5 pb-16 md:px-9 md:pb-24">
           <Link
@@ -94,26 +102,32 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             All projects
           </Link>
 
-          {project.imageAspect === "9:16" ? (
-            // A tall photo: give it its own column, with the facts beside it from md up.
-            <div className="grid gap-8 md:grid-cols-2 md:items-start md:gap-10">
-              <div className="relative aspect-9/16 overflow-hidden rounded-3xl bg-shade md:h-full">
+          {tall ? (
+            // A tall photo: its own column, with the name and facts beside it. On lg screens the
+            // whole block fits inside one viewport height, so there is nothing to scroll past to
+            // see it all; on smaller screens it stacks and scrolls normally.
+            <div className="grid gap-8 lg:h-[calc(100vh-15rem)] lg:min-h-[32rem] lg:grid-cols-2 lg:gap-10">
+              <div className="relative aspect-9/16 overflow-hidden rounded-3xl bg-shade lg:aspect-auto lg:h-full">
                 <Image
                   src={project.image.src}
                   alt={project.image.alt}
                   fill
                   unoptimized={project.image.src.endsWith(".svg")}
-                  sizes="(max-width: 768px) 100vw, 40rem"
-                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 40rem"
+                  // On phones this box is a fixed 9:16, but the real photo rarely matches that
+                  // exactly — object-cover was cropping the sides. Contain shows the whole photo,
+                  // letterboxed on bg-shade; from lg the box already follows the photo's own
+                  // height, so cover is safe there and fills the column without empty bars.
+                  className="object-contain lg:object-cover"
                   priority
                 />
               </div>
-              <div>
-                <ProjectFacts project={project} />
+              <div className="lg:overflow-y-auto lg:pr-1">
+                <ProjectFacts project={project} heading />
               </div>
             </div>
           ) : (
-            // A wide photo: the current design — a full-width banner, facts below it.
+            // A wide photo: a full-width banner, facts below it.
             <>
               <div className="relative aspect-video overflow-hidden rounded-3xl bg-shade">
                 <Image
@@ -127,7 +141,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 />
               </div>
               <div className="mt-6">
-                <ProjectFacts project={project} />
+                <ProjectFacts project={project} heading={false} />
               </div>
             </>
           )}

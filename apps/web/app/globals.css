@@ -42,6 +42,31 @@ body {
   outline-offset: 3px;
 }
 
+/* Tailwind v4's preflight sets button cursor to "default"; every action on the site should
+   still look clickable. Disabled controls get the opposite cue instead. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+input[type="submit"]:not(:disabled),
+input[type="button"]:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled,
+[role="button"][aria-disabled="true"],
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+  cursor: not-allowed;
+}
+
+/* The featured-projects carousel scrolls by arrow buttons; the browser's own scrollbar is noise. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* The scroll-wheel dot inside the "Scroll to explore" mouse icon. motion-safe only applies this. */
 @utility animate-scroll-dot {
   animation: scroll-dot 1.6s ease-in-out infinite;
