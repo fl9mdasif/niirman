@@ -3,6 +3,9 @@ import { Inbox, Package, Megaphone } from "lucide-react";
 import type { Product, Project } from "@niirman/shared";
 import { adminApi, AdminApiError } from "@/lib/admin-api";
 
+// Always fetches fresh from apps/api (cache: "no-store") — not meant to be instant-navigable.
+export const instant = false;
+
 async function safeList<T>(path: string): Promise<{ items: T[]; error: string | null }> {
   try {
     return { items: await adminApi<T[]>(path), error: null };

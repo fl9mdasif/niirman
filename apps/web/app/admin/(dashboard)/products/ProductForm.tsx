@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { productBadges, productCategories, type Product } from "@niirman/shared";
+import { ImageUpload } from "../ImageUpload";
 
 export type ProductFormValues = {
   slug: string;
@@ -240,16 +241,9 @@ export function ProductForm({
           />
         </Field>
 
-        <Field htmlFor={`${id}-imageSrc`} label="Image URL">
-          <input
-            id={`${id}-imageSrc`}
-            required
-            value={values.imageSrc}
-            onChange={(e) => set("imageSrc", e.target.value)}
-            className={field}
-          />
-        </Field>
-        <div className="flex items-end pb-2.5">
+        <ImageUpload value={values.imageSrc} onChange={(url) => set("imageSrc", url)} folder="niirman/products" label="Image" />
+
+        <div className="flex items-center pb-2.5">
           <label className="flex items-center gap-2 text-sm text-cream/85">
             <input
               type="checkbox"

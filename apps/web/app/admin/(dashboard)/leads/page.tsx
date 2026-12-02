@@ -2,6 +2,9 @@ import { CalendarClock } from "lucide-react";
 import { adminApi, AdminApiError } from "@/lib/admin-api";
 import { LeadsTable, type OrderLead } from "./LeadsTable";
 
+// Always fetches fresh from apps/api (cache: "no-store") — not meant to be instant-navigable.
+export const instant = false;
+
 export default async function AdminLeadsPage() {
   let leads: OrderLead[] = [];
   let error: string | null = null;

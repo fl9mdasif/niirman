@@ -1,6 +1,7 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import jwt from "jsonwebtoken";
 
 export const ADMIN_COOKIE = "admin_session";
@@ -46,6 +47,9 @@ export function verifyAdminToken(token: string | undefined): string | null {
 
 /** The signed-in admin's email, read from the request's own cookie — or null if not signed in. */
 export async function currentAdmin(): Promise<string | null> {
+  // jwt.verify() reads Date.now() internally, which Cache Components flags as an unstable
+  // value during the static-shell stage. connection() forces this render fully dynamic first.
+  await connection();
   return verifyAdminToken((await cookies()).get(ADMIN_COOKIE)?.value);
 }
 
