@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { productBadges, productCategories, projectStatuses, projectTypes } from "@niirman/shared";
+import { productBadges, productCategories, projectStatuses, projectTypes } from "./schemas";
 
 // The admin forms submit flat fields that match the Prisma columns one-to-one: the site is
 // English-only, so there's one field per piece of content, no bilingual pairs.
@@ -37,7 +37,7 @@ export const projectInputSchema = z.object({
 });
 export type ProjectInput = z.infer<typeof projectInputSchema>;
 
-/** The hyphenated strings @niirman/shared uses (e.g. "sand-aggregate") vs the DB enum's underscores. */
+/** The hyphenated strings the shared schemas use (e.g. "sand-aggregate") vs the DB enum's underscores. */
 export const toDbEnum = (value: string) => value.replace(/-/g, "_");
 
 /** "16:9" / "9:16" (the shared schema's values) vs the DB enum's identifiers. */

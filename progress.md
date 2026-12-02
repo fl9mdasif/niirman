@@ -4,7 +4,7 @@ Tracks the homepage work against [agent.md](agent.md). Update this file when a s
 
 **Status key:** `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
-**Last updated:** 2026-12-02 (admin dashboard: Products, Projects, Leads all done)
+**Last updated:** 2026-12-02 (`packages/shared` dissolved into the two apps)
 
 ---
 
@@ -22,26 +22,31 @@ Tracks the homepage work against [agent.md](agent.md). Update this file when a s
 | Design references | Now in `docs/design/ref-1-solstice.jpg` (Solstice) and `docs/design/ref-2-luxe-haven.jpg` (Luxe Haven). They are JPGs, not the PNGs agent.md mentions. |
 | Large files | The 4K source renders (`assets/source/`, 295 MB) stay out of git; keep a backup elsewhere. The web frames (`apps/web/public/frames`, 170 MB) are in git. |
 | Git workflow | Remote is `github.com/fl9mdasif/niirman` on `main`. After each sub-phase: test, commit, push. After each phase: full test, update this file, then push. |
+| **Shared code (2026-12-02)** | **Supersedes the Repo structure row above.** `packages/shared` is gone. The Zod schemas and types live in each app as identical copies (`apps/web/lib/schemas`, `apps/api/src/schemas`); `pnpm test` runs `scripts/check-schemas.mjs`, which fails if the two copies differ. Change both together. |
+| **Language (2026-12-02)** | **Supersedes the Hero i18n and URL and language rows.** The site is English only: no switch, no `/en` or `/bn`, no `messages/`. |
 
 ---
 
-## File structure (after Phase 0)
+## File structure (current)
 
 ```
 niirman/
 ├── agent.md, progress.md
 ├── package.json, pnpm-workspace.yaml, pnpm-lock.yaml
 ├── .env.example                 ← web and api variables
+├── scripts/check-schemas.mjs    ← fails if the two schema copies differ
 ├── docs/design/                 ← reference images
 ├── assets/source/               ← 4K renders (gitignored)
-├── apps/
-│   ├── web/                     ← Next.js 16 (hero lives in components/ and lib/)
-│   │   ├── components/home/     ← homepage sections (Phase 2)
-│   │   ├── components/ui/       ← ProductCard, ProjectCard, BuyNowModal, ...
-│   │   ├── content/  mocks/  messages/  i18n/   ← added in Phase 0–1
-│   │   └── app/[locale]/        ← /en and /bn (next-intl setup still to do)
-│   └── api/                     ← Express 5: /products, /projects, /leads, /health
-└── packages/shared/             ← Zod schemas and types (@niirman/shared)
+└── apps/
+    ├── web/                     ← Next.js 16 (hero lives in components/ and lib/)
+    │   ├── app/                 ← pages: /, /products, /projects, /about, /contact, /admin
+    │   ├── components/home/     ← homepage sections
+    │   ├── components/ui/       ← ProductCard, ProjectCard, BuyNowModal, ...
+    │   ├── components/admin/    ← admin dashboard building blocks
+    │   ├── content/             ← typed copy (services, process, stats, company)
+    │   └── lib/schemas/         ← Zod schemas and types (twin of api/src/schemas)
+    └── api/                     ← Express 5 + Prisma: /products, /projects, /leads, /admin/*, /health
+        └── src/schemas/         ← Zod schemas and types (twin of web/lib/schemas)
 ```
 
 **Commands** (run from the root):
@@ -51,8 +56,8 @@ niirman/
 | `pnpm install` | Install everything |
 | `pnpm dev` | Web on `localhost:3000` |
 | `pnpm dev:api` | API on `localhost:4000` |
-| `pnpm -w build` | Type-check shared and api, build web |
-| `pnpm -w test` | Run the shared schema tests |
+| `pnpm -w build` | Type-check api, build web |
+| `pnpm -w test` | Check the two schema copies match, then run the web (vitest) and api tests |
 | `pnpm -w lint` | Lint |
 | `pnpm --filter web frames` | Rebuild the web frames from `assets/source` |
 
@@ -230,6 +235,7 @@ The browser tooling was withdrawn during Phase 2, so none of the following has b
 | 2026-12-01 | Hero wordmark becomes a brand lockup (tagline, house mark, subtitle), a headline rule and a mouse scroll hint. All tour frames and the hero move to WebP. |
 | 2026-12-02 | Neon Postgres connected; `apps/api` reads/writes real data, with the in-code mocks as a fallback only. |
 | 2026-12-02 | Admin dashboard: login, Overview, full CRUD for Products and Projects, delete for Leads. Found and fixed two real bugs: an auth-bypass (Cache Components prerendered around the dashboard layout's own redirect check -> moved the gate into proxy.ts) and a crash in the public Buy-Now form (POST /leads 500 since the database went live, an unfiltered field Prisma rejected). |
+| 2026-12-02 | Dissolved `packages/shared`: schemas moved into `apps/web/lib/schemas` and `apps/api/src/schemas` (identical copies, guarded by `scripts/check-schemas.mjs`), the workspace now has only `apps/*`, and agent.md and this file were brought in line with the code (English only, GSAP, no mocks, no shared package). |
 
 
 ### Isolated production browser check (2026-12-01)

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Product, Project } from "@niirman/shared";
+import type { Product, Project } from "@/lib/schemas";
 import { loadFeaturedProducts, loadFeaturedProjects } from "./catalog";
 
 const json = (body: unknown, status = 200) => async () => new Response(JSON.stringify(body), { status });

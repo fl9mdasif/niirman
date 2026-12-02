@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Product as DbProduct, Project as DbProject } from "@prisma/client";
-import { imageSchema, specItemSchema, type Product, type Project } from "@niirman/shared";
+import { imageSchema, specItemSchema, type Product, type Project } from "../schemas";
 
 // Prisma returns enum identifiers; the website expects the hyphenated strings.
 const category = { cement: "cement", rod: "rod", bricks: "bricks", tiles: "tiles", sand_aggregate: "sand-aggregate", others: "others" } as const;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { productSchema, projectSchema, type Product, type Project } from "@niirman/shared";
+import { productSchema, projectSchema, type Product, type Project } from "@/lib/schemas";
 import { sanitizeHtml } from "./sanitize";
 
 type Fetch = (url: string) => Promise<Response>;

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Layers, MapPin, Maximize } from "lucide-react";
-import type { Project, ProjectStatus, ProjectType } from "@niirman/shared";
+import type { Project, ProjectStatus, ProjectType } from "@/lib/schemas";
 import { ConsultationCard } from "@/components/ConsultationCard";
 import { Header } from "@/components/Header";
 import { PageHeader } from "@/components/PageHeader";

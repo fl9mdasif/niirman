@@ -1,4 +1,4 @@
-import type { SpecItem } from "@niirman/shared";
+import type { SpecItem } from "@/lib/schemas";
 
 /** A simple label/value spec sheet for a product's own page. Renders nothing when empty. */
 export function SpecTable({ specs, title }: { specs: SpecItem[]; title: string }) {

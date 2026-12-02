@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { productCategories, type Product, type ProductCategory } from "@niirman/shared";
+import { productCategories, type Product, type ProductCategory } from "@/lib/schemas";
 import { BuyNowModal } from "@/components/ui/BuyNowModal";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { Reveal } from "./Reveal";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Product } from "@niirman/shared";
+import type { Product } from "@/lib/schemas";
 import { BuyNowModal } from "@/components/ui/BuyNowModal";
 
 /** Opens BuyNowModal from a plain page (not already inside a client component with state). */

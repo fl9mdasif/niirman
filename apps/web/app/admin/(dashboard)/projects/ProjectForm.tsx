@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { projectStatuses, projectTypes, type Project } from "@niirman/shared";
+import { projectStatuses, projectTypes, type Project } from "@/lib/schemas";
 import { ImageUpload } from "../ImageUpload";
 import { RichTextEditor } from "../RichTextEditor";
 

@@ -1,4 +1,4 @@
-import type { Project } from "@niirman/shared";
+import type { Project } from "@/lib/schemas";
 import { adminApi, AdminApiError } from "@/lib/admin-api";
 import { ProjectsManager } from "./ProjectsManager";
 

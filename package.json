@@ -8,7 +8,8 @@
     "dev:api": "pnpm --filter api dev",
     "build": "pnpm -r build",
     "lint": "pnpm -r --if-present lint",
-    "test": "pnpm -r --if-present test"
+    "check:schemas": "node scripts/check-schemas.mjs",
+    "test": "node scripts/check-schemas.mjs && pnpm -r --if-present test"
   },
   "devDependencies": {
     "lighthouse": "^13.6.0"

@@ -1,4 +1,4 @@
-import type { Product } from "@niirman/shared";
+import type { Product } from "@/lib/schemas";
 import { adminApi, AdminApiError } from "@/lib/admin-api";
 import { ProductsManager } from "./ProductsManager";
 

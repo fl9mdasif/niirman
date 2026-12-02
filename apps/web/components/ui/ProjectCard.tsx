@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Layers, MapPin, Maximize } from "lucide-react";
-import type { Project, ProjectStatus, ProjectType } from "@niirman/shared";
+import type { Project, ProjectStatus, ProjectType } from "@/lib/schemas";
 import { formatNumber } from "@/lib/localized";
 
 const fact = "flex items-center gap-1.5 text-xs text-cream/75";

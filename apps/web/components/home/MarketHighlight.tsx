@@ -1,4 +1,4 @@
-import type { Product } from "@niirman/shared";
+import type { Product } from "@/lib/schemas";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProductGrid } from "./ProductGrid";
 import { Reveal } from "./Reveal";

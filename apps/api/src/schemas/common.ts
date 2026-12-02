@@ -1,3 +1,4 @@
+// Keep this file identical to its twin in the other app (apps/web/lib/schemas <-> apps/api/src/schemas). `pnpm test` checks it.
 import { z } from "zod";
 
 /** Bangladesh mobile number: 01[3-9] plus 8 digits, optionally prefixed with +88 or 88. */

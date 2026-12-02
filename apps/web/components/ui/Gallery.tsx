@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import type { Image as ImageType } from "@niirman/shared";
+import type { Image as ImageType } from "@/lib/schemas";
 
 /** A large photo with a thumbnail strip underneath, for a product or project's own page. */
 export function Gallery({ images }: { images: ImageType[] }) {

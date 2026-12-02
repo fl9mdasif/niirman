@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Package, Ruler, Truck } from "lucide-react";
-import type { Product, ProductBadge } from "@niirman/shared";
+import type { Product, ProductBadge } from "@/lib/schemas";
 import { formatNumber, formatTaka } from "@/lib/localized";
 
 const meta = "flex items-center gap-1.5 text-xs text-cream/70";

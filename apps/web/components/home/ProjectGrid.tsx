@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { Project } from "@niirman/shared";
+import type { Project } from "@/lib/schemas";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 import { Reveal } from "./Reveal";
 

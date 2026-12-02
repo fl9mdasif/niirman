@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { productBadges, productCategories, type Product } from "@niirman/shared";
+import { productBadges, productCategories, type Product } from "@/lib/schemas";
 import { ImageUpload } from "../ImageUpload";
 import { RichTextEditor } from "../RichTextEditor";
 

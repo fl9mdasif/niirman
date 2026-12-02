@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { inquiryLeadSchema, orderLeadSchema } from "@niirman/shared";
+import { inquiryLeadSchema, orderLeadSchema } from "../schemas";
 import { db } from "../db";
 
 export const leads = Router();

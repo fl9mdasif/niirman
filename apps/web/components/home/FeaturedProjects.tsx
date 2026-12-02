@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import type { Project } from "@niirman/shared";
+import type { Project } from "@/lib/schemas";
 import { ProjectGrid } from "./ProjectGrid";
 import { Reveal } from "./Reveal";
 

@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { Pencil, Plus, Star, Trash2 } from "lucide-react";
-import type { Product } from "@niirman/shared";
+import type { Product } from "@/lib/schemas";
 import {
   blankProduct,
   formToPayload,

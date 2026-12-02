@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Plus } from "lucide-react";
-import { projectStatuses, projectTypes, type Project, type ProjectStatus, type ProjectType } from "@niirman/shared";
+import { projectStatuses, projectTypes, type Project, type ProjectStatus, type ProjectType } from "@/lib/schemas";
 import { ProjectGrid } from "@/components/home/ProjectGrid";
 import { Pagination } from "@/components/ui/Pagination";
 

@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { CheckCircle2 } from "lucide-react";
-import { inquiryLeadSchema, type InquiryLeadInput } from "@niirman/shared";
+import { inquiryLeadSchema, type InquiryLeadInput } from "@/lib/schemas";
 import { FormField, formFieldInput as field } from "@/components/ui/FormField";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "";

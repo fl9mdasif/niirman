@@ -20,12 +20,12 @@ Primary goals of the homepage, in order:
 
 ## 2. Stack and conventions
 
-- Monorepo: `apps/web` (Next.js App Router + TypeScript + Tailwind), `apps/api` (Express + TypeScript), `packages/shared` (Zod schemas and types)
-- i18n: `next-intl`, routes `/en/...` and `/bn/...`. Every visible string comes from `apps/web/messages/en.json` and `bn.json`. Never hardcode UI text in components.
+- Monorepo: `apps/web` (Next.js App Router + TypeScript + Tailwind) and `apps/api` (Express + Prisma + TypeScript). There is no shared package: the Zod schemas and types live in each app (`apps/web/lib/schemas`, `apps/api/src/schemas`) as identical copies, and `pnpm test` runs `scripts/check-schemas.mjs` to catch any drift.
+- Language: English only. There is no i18n library, no `/en` or `/bn` routes and no `messages/` files; copy lives in components and in typed files under `apps/web/content/`.
 - Bangla font: Hind Siliguri (or Noto Sans Bengali), loaded with `next/font`
 - Images: always `next/image`, with `sizes`, AVIF/WebP, lazy below the fold
-- Motion: Framer Motion. Respect `prefers-reduced-motion` everywhere.
-- Forms: React Hook Form + Zod schemas from `packages/shared`
+- Motion: GSAP (the hero already uses it). Respect `prefers-reduced-motion` everywhere.
+- Forms: React Hook Form + the Zod schemas in `apps/web/lib/schemas`
 - Package manager: pnpm. Commands: `pnpm --filter web dev`, `pnpm -w build`, `pnpm -w test`
 - TypeScript strict. No `any`. No new dependency without a clear reason.
 
@@ -105,7 +105,7 @@ Build in this order, top to bottom. Each section is its own component in `apps/w
 - Opens from any ProductCard or product page, prefilled with product name and unit
 - Fields: full name, phone (BD format, required), WhatsApp number (optional, "same as phone" checkbox), district, delivery address, quantity + unit, preferred delivery date, note
 - Hidden honeypot field + Cloudflare Turnstile
-- Validation with the shared Zod `orderLeadSchema`
+- Validation with the Zod `orderLeadSchema` (`apps/web/lib/schemas`; the API validates with its own identical copy)
 - `POST {API_URL}/leads` with `type: "order"`
 - States: idle, submitting (button spinner, fields disabled), success (check icon + "We will call you shortly"), error (inline message, keep the data)
 - Accessible: focus trap, Esc closes, returns focus to the trigger button, full-screen sheet on mobile
@@ -158,7 +158,7 @@ Build in this order, top to bottom. Each section is its own component in `apps/w
 
 ## 7. Behavior and integration
 
-7.1 Data: create `apps/web/lib/api.ts` with typed functions `getFeaturedProducts()`, `getFeaturedProjects()`. Until the API exists, return mock data from `apps/web/mocks/*.ts` with the exact same types from `packages/shared`.
+7.1 Data: `apps/web/lib/api.ts` has typed functions such as `getFeaturedProducts()` and `getFeaturedProjects()`. They read the API through `apps/web/lib/catalog.ts` (cached 5 minutes with `use cache`) and validate the answer with the schemas in `apps/web/lib/schemas`. There are no mock files any more; when the API is down the section hides itself (7.5).
 
 7.2 Rendering: homepage is a Server Component with ISR (`revalidate = 300`). Interactive parts (chips filter, carousel, modal, count-up) are small Client Components.
 
