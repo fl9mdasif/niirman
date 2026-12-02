@@ -7,6 +7,7 @@ import { admin } from "./routes/admin";
 import { catalog } from "./routes/catalog";
 import { leads } from "./routes/leads";
 import { sales } from "./routes/sales";
+import { calculator } from "./routes/calculator";
 
 const port = Number(process.env.PORT ?? 4000);
 /** The web app's origin, allowed to call this API from the browser. */
@@ -14,6 +15,7 @@ const webOrigin = process.env.WEB_ORIGIN ?? "http://localhost:3000";
 
 const app = express();
 app.disable("x-powered-by");
+app.use("/admin/calculator", express.json({ limit: "256kb" }));
 app.use(express.json({ limit: "20kb" }));
 
 app.use((req, res, next) => {
@@ -51,6 +53,7 @@ app.use(leads);
 // /admin/* — called only by apps/web's own server (see admin-auth.ts), never the browser.
 app.use(admin);
 app.use(sales);
+app.use(calculator);
 
 app.use((_req, res) => {
   res.status(404).json({ ok: false, error: "Not found" });

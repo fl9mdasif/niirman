@@ -18,6 +18,7 @@
     "@tiptap/pm": "^3.35.1",
     "@tiptap/react": "^3.35.1",
     "@tiptap/starter-kit": "^3.35.1",
+    "decimal.js": "10.6.0",
     "gsap": "^3.15.1",
     "isomorphic-dompurify": "^4.9.0",
     "jsonwebtoken": "^9.0.3",

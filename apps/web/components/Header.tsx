@@ -67,10 +67,11 @@ export function Header() {
           </svg>
           Niirman
         </Link>
-        <ul className="hidden items-center gap-8 text-[0.95rem] lg:flex">
+        <ul className="hidden items-center gap-5 text-[0.92rem] lg:flex">
           <li>
             <Link href={pages[0].href} className={pageClass}>{pages[0].label}</Link>
           </li>
+          <li><Link href="/construction-cost-calculator" aria-current={pathname?.includes("construction-cost-calculator") ? "page" : undefined} className={pageClass}>Cost Calculator</Link></li>
           <li>
             <a href={anchorHref(homeAnchors[0].id)} onClick={(e) => goAnchor(e, homeAnchors[0].id)} className={anchorClass}>
               {homeAnchors[0].label}
@@ -120,6 +121,7 @@ export function Header() {
         <li>
           <Link href={pages[0].href} onClick={() => setOpen(false)} className="flex min-h-12 items-center text-lg">{pages[0].label}</Link>
         </li>
+        <li><Link href="/construction-cost-calculator" onClick={() => setOpen(false)} aria-current={pathname?.includes("construction-cost-calculator") ? "page" : undefined} className="flex min-h-12 items-center text-lg">Cost Calculator</Link></li>
         <li>
           <a href={anchorHref(homeAnchors[0].id)} onClick={(e) => goAnchor(e, homeAnchors[0].id)} className="flex min-h-12 items-center text-lg">
             {homeAnchors[0].label}

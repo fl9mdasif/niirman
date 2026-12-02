@@ -11,6 +11,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: new URL("/projects", siteUrl).toString(), changeFrequency: "weekly", priority: 0.8 },
     { url: new URL("/about", siteUrl).toString(), changeFrequency: "monthly", priority: 0.5 },
     { url: new URL("/contact", siteUrl).toString(), changeFrequency: "monthly", priority: 0.5 },
+    { url: new URL("/construction-cost-calculator", siteUrl).toString(), changeFrequency: "monthly", priority: 0.8 },
+    { url: new URL("/bn/construction-cost-calculator", siteUrl).toString(), changeFrequency: "monthly", priority: 0.8 },
   ];
 
   for (const product of products) {

@@ -279,6 +279,7 @@ model CalculatorRateItem {
 model CalculatorProfile {
   id               String   @id @default(cuid())
   version          String
+  rateBookVersion  String
   districtCode     String
   status           String   @default("draft")
   buildingType     String

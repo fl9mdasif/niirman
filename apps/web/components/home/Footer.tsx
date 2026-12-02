@@ -10,6 +10,7 @@ const link = "font-body flex min-h-11 items-center text-sm text-cream/70 transit
 // scroll when already home, a normal navigation followed by the browser's own hash scroll otherwise).
 const quickLinks = [
   { href: "/products", label: "Market" },
+  { href: "/construction-cost-calculator", label: "Cost Calculator" },
   { href: "/#services", label: "Services" },
   { href: "/projects", label: "Projects" },
   { href: "/#process", label: "Process" },
