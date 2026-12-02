@@ -18,9 +18,8 @@ export function BuyNowModal({ product, onClose }: { product: Product; onClose: (
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const [status, setStatus] = useState<Status>("idle");
-  const [token, setToken] = useState("");
 
-  const { register, handleSubmit, watch, formState } = useForm<OrderLeadInput>({
+  const { register, handleSubmit, watch, setValue, formState } = useForm<OrderLeadInput>({
     resolver: standardSchemaResolver(orderLeadSchema),
     defaultValues: {
       type: "order",
@@ -30,6 +29,9 @@ export function BuyNowModal({ product, onClose }: { product: Product; onClose: (
       quantity: product.minOrder,
       whatsappSameAsPhone: false,
       website: "",
+      // The schema requires a token, so it has to be part of the form's own data: filling it in
+      // only inside send() left every submit failing validation on a field nobody could see.
+      turnstileToken: "unverified",
     },
   });
   const sameAsPhone = watch("whatsappSameAsPhone");
@@ -46,7 +48,7 @@ export function BuyNowModal({ product, onClose }: { product: Product; onClose: (
       const response = await fetch(new URL("/leads", apiUrl).toString(), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...lead, turnstileToken: token || "unverified" }),
+        body: JSON.stringify(lead),
       });
       setStatus(response.ok ? "success" : "error");
     } catch {
@@ -147,7 +149,7 @@ export function BuyNowModal({ product, onClose }: { product: Product; onClose: (
               <textarea id={`${id}-note`} rows={2} className={field} {...register("note")} />
             </Field>
 
-            {turnstileKey && <Turnstile siteKey={turnstileKey} options={{ theme: "dark" }} onSuccess={setToken} />}
+            {turnstileKey && <Turnstile siteKey={turnstileKey} options={{ theme: "dark" }} onSuccess={(token) => setValue("turnstileToken", token)} />}
 
             <button
               type="submit"
@@ -162,7 +164,8 @@ export function BuyNowModal({ product, onClose }: { product: Product; onClose: (
                 (apiUrl
                   ? "Could not send the request. Please try again, or call us directly."
                   : "Online ordering is not connected yet, so nothing was sent. Please call us.")}
-              {status === "idle" && formState.submitCount > 0 && !formState.isValid && "Please check the highlighted fields."}
+              {status === "idle" && formState.submitCount > 0 && !formState.isValid &&
+                (formState.errors.turnstileToken ? "The security check did not finish. Please reload the page and try again." : "Please check the highlighted fields.")}
             </p>
           </form>
         )}

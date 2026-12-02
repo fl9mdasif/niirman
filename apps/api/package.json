@@ -8,6 +8,7 @@
     "start": "tsx --env-file-if-exists=.env src/index.ts",
     "build": "prisma generate && tsc --noEmit",
     "postinstall": "prisma generate",
+    "test": "tsx --test \"src/**/*.test.ts\"",
     "db:push": "prisma db push",
     "db:seed": "tsx --env-file-if-exists=.env src/data/seed.ts",
     "db:studio": "prisma studio"

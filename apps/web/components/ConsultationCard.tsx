@@ -49,8 +49,8 @@ export function ConsultationCard({ className = "" }: { className?: string }) {
       <button
         type="button"
         data-cta="book-meeting"
-        onClick={() => {
-          if (!openBooking()) setMessage("Online booking is not connected yet. Please call us instead.");
+        onClick={async () => {
+          if (!await openBooking()) setMessage("Online booking is unavailable right now. Please call us instead.");
         }}
         className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-amber font-semibold text-ink transition-colors hover:bg-amber/90"
       >

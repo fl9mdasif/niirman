@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import { CardGridSkeleton } from "@/components/ui/Skeleton";
 import { ConsultationCard } from "@/components/ConsultationCard";
 import { Header } from "@/components/Header";
 import { PageHeader } from "@/components/PageHeader";
@@ -12,9 +14,16 @@ export const metadata: Metadata = {
   alternates: { canonical: "/products" },
 };
 
-export default async function ProductsPage() {
+async function ProductsList() {
   const products = await getProducts();
+  return products.length === 0 ? (
+    <p className="font-body text-center text-cream/70">Products will appear here once the catalogue is ready.</p>
+  ) : (
+    <ProductGrid products={products} />
+  );
+}
 
+export default function ProductsPage() {
   return (
     <>
       <Header />
@@ -26,11 +35,9 @@ export default async function ProductsPage() {
         />
 
         <div className="mx-auto max-w-7xl px-5 pb-16 md:px-9 md:pb-24">
-          {products.length === 0 ? (
-            <p className="font-body text-center text-cream/70">Products will appear here once the catalogue is ready.</p>
-          ) : (
-            <ProductGrid products={products} />
-          )}
+          <Suspense fallback={<CardGridSkeleton kind="product" count={8} label="Loading products" />}>
+            <ProductsList />
+          </Suspense>
         </div>
 
         <section className="border-t border-cream/10 py-16 md:py-20">

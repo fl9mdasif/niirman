@@ -216,6 +216,11 @@ admin.delete("/admin/leads/:id", async (req, res, next) => {
   try {
     const database = requireDb(res);
     if (!database) return;
+    const linked = await database.order.count({ where: { sourceOrderLeadId: req.params.id } });
+    if (linked > 0) {
+      res.status(409).json({ ok: false, error: "This lead has linked orders and cannot be deleted" });
+      return;
+    }
     await database.orderLead.delete({ where: { id: req.params.id } });
     res.status(204).end();
   } catch (error) {

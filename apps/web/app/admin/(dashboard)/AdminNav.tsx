@@ -3,13 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Inbox, LayoutDashboard, LogOut, Megaphone, Package } from "lucide-react";
+import { ClipboardList, Inbox, LayoutDashboard, LineChart, LogOut, Megaphone, Package } from "lucide-react";
 
 const links = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
+  { href: "/admin/leads", label: "Leads", icon: Inbox },
+  { href: "/admin/orders", label: "Orders", icon: ClipboardList },
+  { href: "/admin/sales", label: "Sales", icon: LineChart },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/projects", label: "Projects", icon: Megaphone },
-  { href: "/admin/leads", label: "Leads", icon: Inbox },
 ];
 
 export function AdminNav({ email }: { email: string }) {

@@ -22,17 +22,29 @@ export async function adminApi<T>(path: string, init?: RequestInit): Promise<T> 
   if (!base) throw new AdminApiError(503, "NEXT_PUBLIC_API_URL is not configured");
   if (!apiSecret) throw new AdminApiError(503, "ADMIN_API_SECRET is not configured");
 
-  const response = await fetch(new URL(path, base), {
+  const send = () => fetch(new URL(path, base), {
     ...init,
     cache: "no-store",
     headers: { ...init?.headers, "x-admin-secret": apiSecret, "Content-Type": "application/json" },
   });
 
+  let response = await send();
+  // A read that hit a dropped database connection works a moment later, once the API has
+  // rebuilt its client. Writes are never repeated here: they carry their own idempotency keys.
+  if (response.status >= 500 && (!init?.method || init.method === "GET")) {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    response = await send();
+  }
+
   if (response.status === 204) return undefined as T;
 
   const body = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new AdminApiError(response.status, describeError(body) ?? response.statusText);
+    const message = describeError(body) ?? response.statusText;
+    throw new AdminApiError(
+      response.status,
+      message === "Server error" ? `${message}. Reload to retry; the cause is in apps/api/logs/api-errors.log` : message,
+    );
   }
   return body as T;
 }

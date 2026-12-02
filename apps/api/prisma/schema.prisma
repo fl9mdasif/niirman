@@ -112,6 +112,7 @@ model OrderLead {
   preferredDate String?
   note          String?
   createdAt     DateTime @default(now())
+  orders        Order[]
 
   @@index([createdAt])
 }
@@ -125,6 +126,192 @@ model InquiryLead {
   subject   String
   message   String
   createdAt DateTime @default(now())
+  orders    Order[]
 
   @@index([createdAt])
+}
+
+enum SalesCategory {
+  material
+  design
+  construction
+}
+
+enum SalesStatus {
+  draft
+  confirmed
+  completed
+  cancelled
+}
+
+enum MilestoneStatus {
+  planned
+  in_progress
+  done
+}
+
+enum PaymentMethod {
+  bank
+  mobile
+}
+
+model Order {
+  id                  String        @id @default(cuid())
+  serial              Int           @unique @default(autoincrement())
+  requestId           String        @unique
+  category            SalesCategory
+  status              SalesStatus   @default(draft)
+  customerName        String
+  phone               String?
+  email               String?
+  address             String?
+  notes               String?
+  orderedAt           DateTime      @default(now())
+  total               Decimal       @db.Decimal(18, 2)
+  sourceOrderLeadId   String?
+  sourceOrderLead     OrderLead?    @relation(fields: [sourceOrderLeadId], references: [id], onDelete: Restrict)
+  sourceInquiryLeadId String?
+  sourceInquiryLead   InquiryLead?  @relation(fields: [sourceInquiryLeadId], references: [id], onDelete: Restrict)
+  sourceCalUid        String?
+  sourceOccurredAt    DateTime?
+  sourceSnapshot      Json?
+  items               OrderItem[]
+  milestones          Milestone[]
+  payments            Payment[]
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@index([orderedAt])
+  @@index([status])
+  @@index([sourceOrderLeadId])
+  @@index([sourceInquiryLeadId])
+  @@index([sourceCalUid])
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  description String
+  productId   String?
+  quantity    Decimal @db.Decimal(12, 3)
+  unit        String
+  unitPrice   Decimal @db.Decimal(18, 2)
+  sortOrder   Int
+
+  @@index([orderId])
+}
+
+model Milestone {
+  id          String          @id @default(cuid())
+  orderId     String
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  title       String
+  dueAt       DateTime?
+  status      MilestoneStatus @default(planned)
+  completedAt DateTime?
+  note        String?
+  sortOrder   Int
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([orderId])
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  orderId        String
+  order          Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  requestId      String        @unique
+  amount         Decimal       @db.Decimal(18, 2)
+  receivedAt     DateTime
+  method         PaymentMethod
+  reference      String
+  note           String?
+  voidedAt       DateTime?
+  voidReason     String?
+  createdAt      DateTime      @default(now())
+
+  @@index([orderId])
+  @@index([receivedAt])
+  @@index([method, reference])
+}
+
+/// Versioned, district-specific construction rates. Published rows are immutable.
+model CalculatorRateBook {
+  id           String               @id @default(cuid())
+  version      String
+  districtCode String
+  status       String               @default("draft")
+  effectiveAt  DateTime
+  reviewAt     DateTime
+  publishedAt  DateTime?
+  publishedBy  String?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  items        CalculatorRateItem[]
+
+  @@unique([districtCode, version])
+  @@index([districtCode, status, effectiveAt])
+}
+
+model CalculatorRateItem {
+  id             String             @id @default(cuid())
+  rateBookId     String
+  rateBook       CalculatorRateBook @relation(fields: [rateBookId], references: [id], onDelete: Cascade)
+  code           String
+  category       String
+  labelEn        String
+  labelBn        String
+  spec           String
+  unit           String
+  unitRateBDT    Decimal            @db.Decimal(18, 4)
+  mode           String
+  includes       Json
+  sourceRef      String
+  sourceDate     DateTime
+
+  @@unique([rateBookId, code])
+  @@index([category])
+}
+
+/// Engineer-reviewed quantity rules; JSON contains only validated declarative coefficients.
+model CalculatorProfile {
+  id               String   @id @default(cuid())
+  version          String
+  districtCode     String
+  status           String   @default("draft")
+  buildingType     String
+  structure        String
+  foundation       String
+  finish           String
+  scope            String
+  floorMin         Int
+  floorMax         Int
+  areaMinSqft      Decimal  @db.Decimal(18, 4)
+  areaMaxSqft      Decimal  @db.Decimal(18, 4)
+  effectiveAt      DateTime
+  reviewAt         DateTime
+  engineerApproval String
+  referenceBOQ     String
+  rulesJson        Json
+  publishedAt      DateTime?
+  publishedBy      String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([districtCode, version])
+  @@index([districtCode, status, buildingType, structure, foundation, finish, scope])
+}
+
+model CalculatorAudit {
+  id         String   @id @default(cuid())
+  entityType String
+  entityId   String
+  action     String
+  actor      String
+  detail     Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
 }

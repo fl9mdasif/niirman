@@ -17,10 +17,10 @@ type Status = "idle" | "submitting" | "success" | "error";
 export function ContactForm() {
   const id = useId();
   const [status, setStatus] = useState<Status>("idle");
-  const [token, setToken] = useState("");
-  const { register, handleSubmit, formState, reset } = useForm<InquiryLeadInput>({
+  const { register, handleSubmit, setValue, formState, reset } = useForm<InquiryLeadInput>({
     resolver: standardSchemaResolver(inquiryLeadSchema),
-    defaultValues: { type: "inquiry", website: "" },
+    // The schema requires a token, so it lives in the form's own data (see BuyNowModal).
+    defaultValues: { type: "inquiry", website: "", turnstileToken: "unverified" },
   });
 
   async function send(lead: InquiryLeadInput) {
@@ -30,7 +30,7 @@ export function ContactForm() {
       const response = await fetch(new URL("/leads/inquiry", apiUrl).toString(), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...lead, turnstileToken: token || "unverified" }),
+        body: JSON.stringify(lead),
       });
       if (response.ok) {
         setStatus("success");
@@ -84,7 +84,7 @@ export function ContactForm() {
         <textarea id={`${id}-message`} rows={4} className={field} {...register("message")} />
       </FormField>
 
-      {turnstileKey && <Turnstile siteKey={turnstileKey} options={{ theme: "dark" }} onSuccess={setToken} />}
+      {turnstileKey && <Turnstile siteKey={turnstileKey} options={{ theme: "dark" }} onSuccess={(token) => setValue("turnstileToken", token)} />}
 
       <button
         type="submit"
@@ -99,7 +99,8 @@ export function ContactForm() {
           (apiUrl
             ? "Could not send the message. Please try again, or call us directly."
             : "Online messaging is not connected yet, so nothing was sent. Please call us.")}
-        {status === "idle" && formState.submitCount > 0 && !formState.isValid && "Please check the highlighted fields."}
+        {status === "idle" && formState.submitCount > 0 && !formState.isValid &&
+          (formState.errors.turnstileToken ? "The security check did not finish. Please reload the page and try again." : "Please check the highlighted fields.")}
       </p>
     </form>
   );

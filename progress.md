@@ -206,13 +206,13 @@ The browser tooling was withdrawn during Phase 2, so none of the following has b
 
 **A second real bug found while testing this round (`9821ce0`):** the public "Buy Now" form's `POST /leads` has returned 500 ever since the database went live (`823ac1b`) — the insert passed Zod's `type` and honeypot `website` fields straight through, which Prisma rejects since the table has no such columns. Nobody had re-tested `/leads` itself after that commit; only `/products` and `/projects` were. Fixed by picking exactly the table's columns before the insert.
 
-**Still to do:** pulling real Cal.com bookings once `CAL_API_KEY` exists, and a password change away from the `123456` placeholder before anything goes live.
+**Still to do:** change the admin password away from the `123456` placeholder before anything goes live. The Cal.com key shared in chat should be rotated before launch.
 
 ## Open questions / blockers
 
 1. ~~Heading font~~ — settled: Playfair Display.
 2. **Business facts (placeholders until you supply them):** product prices and brands, project list and photos, stats numbers, testimonials, the expert's name, photo and phone, the address and email, and social links.
-3. **Cal.com:** the real `CAL_LINK`, and the Turnstile site key. Also needed for the Leads dashboard page to pull real bookings: a Cal.com API key (`CAL_API_KEY`). Without it that section just says it isn't connected.
+3. **Cal.com:** the consultation event is connected to the public popup and the Leads dashboard now reads its bookings. Configure `NEXT_PUBLIC_CAL_LINK` and `CAL_API_KEY` in deployment. The Turnstile site key is still needed.
 4. ~~API~~ — done: `apps/api` is live with a real Postgres database (see above).
 5. **Script tagline:** should FinalCta use a script font? It needs client approval; otherwise it uses italic serif.
 
