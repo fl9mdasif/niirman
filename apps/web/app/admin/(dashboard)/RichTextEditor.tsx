@@ -2,7 +2,6 @@
 
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import TiptapLink from "@tiptap/extension-link";
 import { Bold, Italic, List, ListOrdered, Link as LinkIcon } from "lucide-react";
 
 const toolbarButton =
@@ -19,7 +18,7 @@ export function RichTextEditor({
   id?: string;
 }) {
   const editor = useEditor({
-    extensions: [StarterKit, TiptapLink.configure({ openOnClick: false })],
+    extensions: [StarterKit.configure({ link: { openOnClick: false } })],
     content: value,
     immediatelyRender: false,
     editorProps: {

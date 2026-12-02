@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import DOMPurify from "isomorphic-dompurify";
 import { ArrowRight, Layers, MapPin, Maximize } from "lucide-react";
 import type { Project, ProjectStatus, ProjectType } from "@niirman/shared";
 import { formatNumber } from "@/lib/localized";
@@ -52,7 +51,8 @@ export function ProjectCard({ project }: { project: Project }) {
         </p>
         <div
           className="font-body prose-sm line-clamp-2 text-xs text-cream/75 [&_a]:text-amber [&_a]:underline"
-          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(project.description) }}
+          // Sanitized in apps/web/lib/catalog.ts, before this ever reaches the client.
+          dangerouslySetInnerHTML={{ __html: project.description }}
         />
         <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
           {project.landKatha !== null && (

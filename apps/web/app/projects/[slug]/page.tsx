@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import DOMPurify from "isomorphic-dompurify";
 import { ArrowLeft, Layers, MapPin, Maximize } from "lucide-react";
 import type { ProjectStatus, ProjectType } from "@niirman/shared";
 import { ConsultationCard } from "@/components/ConsultationCard";
@@ -96,7 +95,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
           <div
             className="font-body prose-sm mt-6 max-w-2xl text-cream/80 [&_a]:text-amber [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(project.description) }}
+            // Sanitized in apps/web/lib/catalog.ts, before this ever reaches the page.
+            dangerouslySetInnerHTML={{ __html: project.description }}
           />
 
           {project.gallery.length > 0 && (

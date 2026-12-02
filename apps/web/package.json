@@ -16,7 +16,6 @@
     "@hookform/resolvers": "^7.0.10",
     "@marsidev/react-turnstile": "^1.6.4",
     "@niirman/shared": "workspace:*",
-    "@tiptap/extension-link": "^3.35.1",
     "@tiptap/pm": "^3.35.1",
     "@tiptap/react": "^3.35.1",
     "@tiptap/starter-kit": "^3.35.1",

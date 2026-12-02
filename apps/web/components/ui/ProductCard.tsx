@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import DOMPurify from "isomorphic-dompurify";
 import { Package, Ruler, Truck } from "lucide-react";
 import type { Product, ProductBadge } from "@niirman/shared";
 import { formatNumber, formatTaka } from "@/lib/localized";
@@ -44,7 +43,8 @@ export function ProductCard({ product, onBuy }: { product: Product; onBuy: (prod
           <h3 className="font-display text-xl leading-snug text-cream">{product.name}</h3>
           <div
             className="font-body prose-sm mt-1 text-sm text-cream/70 [&_a]:text-amber [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(product.description) }}
+            // Sanitized in apps/web/lib/catalog.ts, before this ever reaches the client.
+            dangerouslySetInnerHTML={{ __html: product.description }}
           />
         </div>
 

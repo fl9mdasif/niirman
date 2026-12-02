@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import DOMPurify from "isomorphic-dompurify";
 import { ArrowLeft, Package, Ruler, Truck } from "lucide-react";
 import { BuyNowButton } from "@/components/products/BuyNowButton";
 import { Header } from "@/components/Header";
@@ -67,7 +66,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
               <div
                 className="font-body prose-sm mt-4 text-cream/80 [&_a]:text-amber [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(product.description) }}
+                // Sanitized in apps/web/lib/catalog.ts, before this ever reaches the page.
+                dangerouslySetInnerHTML={{ __html: product.description }}
               />
 
               <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2">

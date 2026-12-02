@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { adminApi, AdminApiError } from "@/lib/admin-api";
 import { requireAdminSession } from "@/lib/admin-guard";
@@ -20,9 +21,9 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    return NextResponse.json(await adminApi("/admin/projects", { method: "POST", body: JSON.stringify(body) }), {
-      status: 201,
-    });
+    const created = await adminApi("/admin/projects", { method: "POST", body: JSON.stringify(body) });
+    revalidateTag("projects", { expire: 0 });
+    return NextResponse.json(created, { status: 201 });
   } catch (error) {
     const status = error instanceof AdminApiError ? error.status : 500;
     return NextResponse.json({ ok: false, error: (error as Error).message }, { status });
